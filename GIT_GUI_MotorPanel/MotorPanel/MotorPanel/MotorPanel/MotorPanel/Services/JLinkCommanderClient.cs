@@ -102,14 +102,14 @@ namespace Com_ELF.Services
 
                     string fullOutput = output + Environment.NewLine + error;
 
+                    if (IsConnectionProblem(fullOutput))
+                    {
+                        throw new JLinkConnectionException(
+                            $"No J-Link / target connection available.{Environment.NewLine}{fullOutput}");
+                    }
+
                     if (proc.ExitCode != 0)
                     {
-                        if (IsConnectionProblem(fullOutput))
-                        {
-                            throw new JLinkConnectionException(
-                                $"No J-Link / target connection available.{Environment.NewLine}{fullOutput}");
-                        }
-
                         throw new InvalidOperationException(
                             $"J-Link Commander failed with exit code {proc.ExitCode}{Environment.NewLine}{fullOutput}");
                     }
@@ -180,7 +180,9 @@ namespace Com_ELF.Services
             }
             catch
             {
-                // Bei Parse-Fehlern Nullarray zurückgeben
+                t.Contains("cannot write memory") ||
+                t.Contains("connection lost") ||
+                t.Contains("target not found");
             }
 
             return result;

@@ -11,6 +11,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -84,6 +85,9 @@ namespace MotorPanel
 
             _pollTimer.Interval = TimeSpan.FromMilliseconds(5);
             _pollTimer.Tick += PollTimer_Tick;
+
+            _client = new JLinkCommanderClient(_jlinkSettings);
+            this.Closing += Window_Closing;
         }
 
         private sealed class ReadField
@@ -138,21 +142,18 @@ namespace MotorPanel
             DutycycleSeries.XBindingPath = "X";
             DutycycleSeries.YBindingPath = "Y";
 
-            SwitchEnableMotorOn();
-            SwitchBlockFocOFF();
-
             try
             {
                 ReloadSymbolsAndBuildReadLayout();
+                await SwitchEnableMotorOnAsync();
+                await SwitchBlockFocOffAsync();
+                _pollTimer.Start();
             }
             catch (Exception ex)
             {
                 ShowConnectionOverlay("ELF konnte nicht geladen werden.");
                 LogEvent("ELF load failed: " + ex.Message);
-                return;
             }
-
-            _pollTimer.Start();
         }
 
         private void ReloadSymbolsAndBuildReadLayout()
@@ -461,14 +462,18 @@ namespace MotorPanel
         // 5) PollTimer_Tick: reset dutycycleData wenn die Zeit erreicht ist
         private async void PollTimer_Tick(object? sender, EventArgs e)
         {
-            if (!_readLayoutReady)
+            if (!_readLayoutReady || _isClosing)
                 return;
 
             _pollTimer.Stop();
+            await _pollSemaphore.WaitAsync();
 
             try
             {
-                var client = new JLinkCommanderClient(_jlinkSettings);
+                if (_isClosing)
+                    return;
+
+                var client = _client ??= new JLinkCommanderClient(_jlinkSettings);
                 byte[] block = await client.ReadMemoryAsync(_readBlockBaseAddress, _readBlockSize);
 
                 SetJLinkConnected();
@@ -527,6 +532,16 @@ namespace MotorPanel
                     ApplySystemState(systemState);
                 }
 
+                if (TryReadFloatFromBlock(block, SymDuty, out float duty))
+                {
+                    dutycycleData.Add(new ChartPoint { X = t, Y = duty });
+                }
+
+                while (dutycycleData.Count > 0 && dutycycleData[0].X < Math.Max(0.0, t - _chartWindowSeconds))
+                {
+                    dutycycleData.RemoveAt(0);
+                }
+
                 TrimCollectionsIfNeeded();
                 DutycycleChart.InvalidateVisual();
             }
@@ -540,11 +555,16 @@ namespace MotorPanel
             }
             finally
             {
-                _pollTimer.Interval = _isJLinkConnected
-                    ? TimeSpan.FromMilliseconds(10)
-                    : TimeSpan.FromMilliseconds(500);
+                _pollSemaphore.Release();
 
-                _pollTimer.Start();
+                if (!_isClosing)
+                {
+                    _pollTimer.Interval = _isJLinkConnected
+                        ? TimeSpan.FromMilliseconds(5)
+                        : TimeSpan.FromMilliseconds(300);
+
+                    _pollTimer.Start();
+                }
             }
         }
 
@@ -625,6 +645,10 @@ namespace MotorPanel
             {
                 SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -643,22 +667,6 @@ namespace MotorPanel
                 LogEvent("write error: " + ex.Message);
             }
 
-            try
-            {
-                if (TryParseUserDouble(txtbTargetSpeed.Text, out double speed))
-                {
-                    await WriteFloatAsync(SymEnable, 1);
-                    LogEvent($"System enabled");
-                }
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
-            }
-            catch (Exception ex)
-            {
-                LogEvent("write error: " + ex.Message);
-            }
         }
 
         private async Task SwitchEnableMotorOffAsync()
@@ -746,6 +754,14 @@ namespace MotorPanel
             }
         }
 
+        private void ResetDutycycleZoom_Click(object sender, RoutedEventArgs e)
+        {
+            DutycyclePrimaryAxis.ZoomFactor = 1;
+            DutycyclePrimaryAxis.ZoomPosition = 0;
+            DutycycleSecondaryAxis.ZoomFactor = 1;
+            DutycycleSecondaryAxis.ZoomPosition = 0;
+        }
+
         private void info_Click(object sender, RoutedEventArgs e)
         {
             MessageBox.Show("ELF + J-Link mode active.", "info", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -763,6 +779,26 @@ namespace MotorPanel
             var setupWindow = new SetupWindow();
             setupWindow.Show();
             Close();
+        }
+
+
+        private readonly SemaphoreSlim _pollSemaphore = new(1, 1);
+        private JLinkCommanderClient? _client;
+        private volatile bool _isClosing;
+
+        private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            _isClosing = true;
+            _pollTimer.Stop();
+
+            try
+            {
+                _pollSemaphore.Wait();
+            }
+            finally
+            {
+                _pollSemaphore.Release();
+            }
         }
 
         private void ShowConnectionOverlay(string message)

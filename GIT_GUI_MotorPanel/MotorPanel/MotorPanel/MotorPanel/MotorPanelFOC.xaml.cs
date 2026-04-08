@@ -163,6 +163,7 @@ namespace MotorPanel
             }
 
             LogEvent("motor-panel opened");
+            ShowConnectionOverlay("Verbindung zum Mikrocontroller wird hergestellt...");
             await StartupSelfTest();
 
             stopwatch = Stopwatch.StartNew();
@@ -195,10 +196,7 @@ namespace MotorPanel
             }
             catch (Exception ex)
             {
-                MessageBox.Show("ELF load failed: " + ex.Message,
-                                "ELF error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                SetJLinkDisconnected("ELF load failed. Waiting for J-Link/ELF...");
                 LogEvent("ELF load failed: " + ex.Message);
             }
         }
@@ -571,6 +569,7 @@ namespace MotorPanel
                 // reuse shared client instance
                 var client = _client ??= new JLinkCommanderClient(_jlinkSettings);
                 byte[] block = await client.ReadMemoryAsync(_readBlockBaseAddress, _readBlockSize);
+                SetJLinkConnected();
 
                 double t = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
 
@@ -703,11 +702,20 @@ namespace MotorPanel
             {
                 SetJLinkDisconnected("Keine Verbindung zum Mikrocontroller. Warte auf J-Link...");
             }
+            catch (Exception ex)
+            {
+                LogEvent("poll error: " + ex.Message);
+            }
             finally
             {
                 _pollSemaphore.Release();
                 if (!_isClosing)
+                {
+                    _pollTimer.Interval = _isJLinkConnected
+                        ? TimeSpan.FromMilliseconds(5)
+                        : TimeSpan.FromMilliseconds(300);
                     _pollTimer.Start();
+                }
             }
         }
         private void sldChartWindow_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -842,12 +850,16 @@ namespace MotorPanel
                     LogEvent($"wrote {SymIqRef} = {torque}");
                 }
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
-                MessageBox.Show("Write error: " + ex.Message,
-                                "J-Link write",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
                 LogEvent("write error: " + ex.Message);
             }
         }
@@ -861,6 +873,10 @@ namespace MotorPanel
                 await WriteUInt8Async(SymEnable, 1);
                 LogEvent("System enabled");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -873,6 +889,10 @@ namespace MotorPanel
             {
                 await WriteUInt8Async(SymEnable, 0);
                 LogEvent("System disabled");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -888,6 +908,10 @@ namespace MotorPanel
                 await WriteUInt8Async(SymStart, on ? (byte)1 : (byte)0);
                 LogEvent(on ? "Start = 1" : "Start = 0");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -902,6 +926,10 @@ namespace MotorPanel
                 await WriteUInt8Async(SymDirectionCw, cw ? (byte)1 : (byte)0);
                 LogEvent(cw ? "Direction_CW = 1" : "Direction_CW = 0");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -914,6 +942,10 @@ namespace MotorPanel
             {
                 await WriteUInt8Async(SymFoc, 1);
                 LogEvent("FOC On");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -946,6 +978,10 @@ namespace MotorPanel
                     txtbTargetIq.IsEnabled = false;
                 }
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -954,12 +990,21 @@ namespace MotorPanel
 
         private async void SwitchSensor_Click(object sender, RoutedEventArgs e)
         {
-            bool sensored = SwitchSensor.IsChecked == true;
+            bool sensorlessMode = SwitchSensor.IsChecked == true;
 
             try
             {
-                await WriteUInt8Async(SymSensored, sensored ? (byte)1 : (byte)0);
-                LogEvent(sensored ? "Sensored = 1" : "Sensored = 0");
+                // uint8 flag: 1 = sensored, 0 = sensorless
+                await WriteUInt8Async(SymSensored, sensorlessMode ? (byte)0 : (byte)1);
+
+                // enum mirror: 0 = FOC_SENSORED, 1 = FOC_SENSORLESS
+                await WriteUInt32Async(SymFocType, sensorlessMode ? 1u : 0u);
+
+                LogEvent(sensorlessMode ? "sensorless selected" : "sensored selected");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -1029,186 +1074,6 @@ namespace MotorPanel
         private readonly SemaphoreSlim _pollSemaphore = new(1, 1);
         private JLinkCommanderClient? _client;
         private volatile bool _isClosing;
-
-        private Window? _connectionOverlay;
-        private CancellationTokenSource? _reconnectCts;
-        private bool _reconnectRunning;
-
-        private void Window_Closing(object? sender, CancelEventArgs e)
-        {
-            _isClosing = true;
-            _pollTimer.Stop();
-
-            // Wait for an in-progress poll to finish before allowing the window to close.
-            // This is synchronous because Closing handler is sync.
-            try
-            {
-                _pollSemaphore.Wait();
-            }
-            finally
-            {
-                // restore the semaphore state for safety
-                _pollSemaphore.Release();
-            }
-        }
-
-        private void ShowConnectionOverlay(string message)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                if (_connectionOverlay != null)
-                    return;
-
-                var overlay = new Window
-                {
-                    Owner = this,
-                    WindowStyle = WindowStyle.None,
-                    AllowsTransparency = true,
-                    Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(180, 0, 0, 0)),
-                    ShowInTaskbar = false,
-                    Topmost = true,
-                    ResizeMode = ResizeMode.NoResize,
-                    Width = this.ActualWidth,
-                    Height = this.ActualHeight,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                    Content = new Grid
-                    {
-                        HorizontalAlignment = HorizontalAlignment.Stretch,
-                        VerticalAlignment = VerticalAlignment.Stretch,
-                        Children =
-                        {
-                            new Border
-                            {
-                                Width = 360,
-                                Height = 140,
-                                CornerRadius = new CornerRadius(8),
-                                Background = System.Windows.Media.Brushes.White,
-                                HorizontalAlignment = HorizontalAlignment.Center,
-                                VerticalAlignment = VerticalAlignment.Center,
-                                Child = new StackPanel
-                                {
-                                    Margin = new Thickness(12),
-                                    Children =
-                                    {
-                                        new TextBlock
-                                        {
-                                            Text = message,
-                                            FontSize = 18,
-                                            TextAlignment = TextAlignment.Center,
-                                            Margin = new Thickness(0,6,0,6),
-                                            Foreground = System.Windows.Media.Brushes.Black
-                                        },
-                                        new TextBlock
-                                        {
-                                            Text = "Warte auf J-Link Verbindung...",
-                                            FontSize = 12,
-                                            TextAlignment = TextAlignment.Center,
-                                            Foreground = System.Windows.Media.Brushes.Gray
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                };
-
-                // position overlay over owner
-                overlay.Left = this.Left;
-                overlay.Top = this.Top;
-                overlay.Owner = this;
-                _connectionOverlay = overlay;
-                overlay.Show();
-            });
-        }
-
-        private void HideConnectionOverlay()
-        {
-            Dispatcher.Invoke(() =>
-            {
-                try
-                {
-                    _connectionOverlay?.Close();
-                }
-                catch { }
-                finally
-                {
-                    _connectionOverlay = null;
-                }
-            });
-        }
-
-        private async Task StartReconnectLoopAsync()
-        {
-            if (_reconnectRunning || _isClosing)
-                return;
-
-            _reconnectRunning = true;
-            _reconnectCts?.Cancel();
-            _reconnectCts = new CancellationTokenSource();
-            var token = _reconnectCts.Token;
-
-            // show overlay on UI thread
-            ShowConnectionOverlay("Bitte USB-Kabel einstecke");
-
-            // ensure polling is stopped while reconnecting
-            _pollTimer.Stop();
-
-            try
-            {
-                // reuse existing client if present, otherwise create one
-                _client ??= new JLinkCommanderClient(_jlinkSettings);
-
-                while (!token.IsCancellationRequested)
-                {
-                    try
-                    {
-                        // small delay before attempt to avoid busy-loop
-                        await Task.Delay(800, token);
-
-                        // send a simple test command; TestConnectionAsync calls ExecuteCommand("q")
-                        await _client.TestConnectionAsync(token);
-
-                        // if we get here, connection succeeded
-                        HideConnectionOverlay();
-
-                        // restart polling (only if not closing)
-                        if (!_isClosing)
-                            _pollTimer.Start();
-
-                        return;
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return;
-                    }
-                    catch
-                    {
-                        // keep trying; wait a bit before next attempt
-                        try { await Task.Delay(1000, token); } catch { return; }
-                    }
-                }
-            }
-            finally
-            {
-                _reconnectRunning = false;
-            }
-        }
-
-        private static bool IsConnectionLostException(Exception ex)
-        {
-            if (ex == null) return false;
-            string msg = ex.Message ?? string.Empty;
-            if (msg.Contains("Cannot connect to J-Link", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("Cannot connect", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("FAILED: Cannot connect", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("Out of sync", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("connection not established", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("Cannot connect to J-Link", StringComparison.OrdinalIgnoreCase) ||
-                msg.Contains("FAILED: Cannot connect to J-Link", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            return ex.InnerException != null && IsConnectionLostException(ex.InnerException);
-        }
 
         private void ShowConnectionOverlay(string message)
         {
