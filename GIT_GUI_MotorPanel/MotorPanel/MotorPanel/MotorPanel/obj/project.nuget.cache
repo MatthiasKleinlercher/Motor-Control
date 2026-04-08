@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "FTSQcEU3/AI=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\GIT_GUI_MotorPanel\\MotorPanel\\MotorPanel\\MotorPanel\\MotorPanel.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.licensing\\32.2.4\\syncfusion.licensing.32.2.4.nupkg.sha512",
+    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.sfchart.wpf\\32.2.4\\syncfusion.sfchart.wpf.32.2.4.nupkg.sha512",
+    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.sfgauge.wpf\\32.2.4\\syncfusion.sfgauge.wpf.32.2.4.nupkg.sha512",
+    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.shared.wpf\\32.2.4\\syncfusion.shared.wpf.32.2.4.nupkg.sha512"
+  ],
+  "logs": []
+}
