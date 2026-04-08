@@ -12,6 +12,7 @@
         Height="800"
         Width="1500"
         Loaded="Window_Loaded">
+    <Grid>
     <DockPanel LastChildFill="True">
         <!-- Menü-Leiste oben -->
         <Menu DockPanel.Dock="Top">
@@ -19,6 +20,8 @@
             </MenuItem>
             
             <MenuItem Header="info" Click="info_Click">
+            </MenuItem>
+            <MenuItem Header="Reset Chart Zoom" Click="ResetDutycycleZoom_Click">
             </MenuItem>
         </Menu>
 
@@ -206,7 +209,8 @@
                    Grid.ColumnSpan="5" Margin="59,0,0,10" Grid.RowSpan="3">
                 <!-- X-Achse -->
                 <chart:SfChart.PrimaryAxis>
-                    <chart:NumericalAxis Header=""
+                    <chart:NumericalAxis x:Name="DutycyclePrimaryAxis"
+                                 Header=""
                                  AutoScrollingMode="End"
                                  AutoScrollingDelta="5"
                                  EnableAutoIntervalOnZooming="True"/>
@@ -214,12 +218,20 @@
 
                 <!-- Y-Achse -->
                 <chart:SfChart.SecondaryAxis>
-                    <chart:NumericalAxis Header="Dutycycle"
+                    <chart:NumericalAxis x:Name="DutycycleSecondaryAxis"
+                                 Header="Dutycycle"
                                  AutoScrollingMode="End"
                                  AutoScrollingDelta="5"/>
                 </chart:SfChart.SecondaryAxis>
 
                 <chart:FastLineSeries x:Name="DutycycleSeries" Label="Dutycycle"/>
+
+                <chart:SfChart.Behaviors>
+                    <chart:ChartZoomPanBehavior EnableMouseWheelZooming="True"
+                                                EnableSelectionZooming="True"
+                                                EnablePanning="True"
+                                                ZoomMode="X"/>
+                </chart:SfChart.Behaviors>
 
                 <chart:SfChart.Legend>
                     <chart:ChartLegend DockPosition="Floating"
@@ -684,29 +696,31 @@
     </StackPanel>
 </GroupBox>
 
-            <Border x:Name="ConnectionOverlay"
+        </Grid>
+    </DockPanel>
+
+    <Border x:Name="ConnectionOverlay"
             Background="#CC111111"
             Visibility="Visible"
             Panel.ZIndex="999">
-                <StackPanel HorizontalAlignment="Center"
+        <StackPanel HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Width="320">
-                    <TextBlock Text="Verbindung zum Mikrocontroller wird hergestellt..."
+            <TextBlock Text="Verbindung zum Mikrocontroller wird hergestellt..."
                        Foreground="White"
                        FontSize="22"
                        FontWeight="Bold"
                        TextAlignment="Center"
                        Margin="0,0,0,20"/>
-                    <ProgressBar IsIndeterminate="True"
+            <ProgressBar IsIndeterminate="True"
                          Height="20"/>
-                    <TextBlock x:Name="ConnectionStatusText"
+            <TextBlock x:Name="ConnectionStatusText"
                        Text="Warte auf Daten..."
                        Foreground="White"
                        FontSize="14"
                        TextAlignment="Center"
                        Margin="0,20,0,0"/>
-                </StackPanel>
-            </Border>
-        </Grid>
-    </DockPanel>
+        </StackPanel>
+    </Border>
+</Grid>
 </Window>
