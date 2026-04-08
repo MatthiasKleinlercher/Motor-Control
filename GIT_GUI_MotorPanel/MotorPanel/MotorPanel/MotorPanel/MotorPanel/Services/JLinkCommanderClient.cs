@@ -1,3 +1,4 @@
+using MotorPanel.MotorPanel.Services;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -76,7 +77,6 @@ namespace Com_ELF.Services
 
             try
             {
-                // Command-File für J-Link anlegen
                 File.WriteAllText(tempFile, command.EndsWith("\n") ? command : command + "\n", Encoding.ASCII);
 
                 var process = new ProcessStartInfo
@@ -93,7 +93,7 @@ namespace Com_ELF.Services
                 using (var proc = Process.Start(process))
                 {
                     if (proc == null)
-                        throw new InvalidOperationException("Failed to start J-Link Commander process.");
+                        throw new JLinkConnectionException("Failed to start J-Link Commander process.");
 
                     string output = proc.StandardOutput.ReadToEnd();
                     string error = proc.StandardError.ReadToEnd();
@@ -103,14 +103,26 @@ namespace Com_ELF.Services
                     string fullOutput = output + Environment.NewLine + error;
 
                     if (proc.ExitCode != 0)
-                        throw new InvalidOperationException($"J-Link Commander failed with exit code {proc.ExitCode}{Environment.NewLine}{fullOutput}");
+                    {
+                        if (IsConnectionProblem(fullOutput))
+                        {
+                            throw new JLinkConnectionException(
+                                $"No J-Link / target connection available.{Environment.NewLine}{fullOutput}");
+                        }
+
+                        throw new InvalidOperationException(
+                            $"J-Link Commander failed with exit code {proc.ExitCode}{Environment.NewLine}{fullOutput}");
+                    }
 
                     return fullOutput;
                 }
             }
+            catch (JLinkConnectionException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
-                // Provide clearer message for common failures (missing exe, permissions, etc.)
                 throw new InvalidOperationException($"Failed to execute J-Link command: {ex.Message}", ex);
             }
             finally
@@ -122,11 +134,10 @@ namespace Com_ELF.Services
                 }
                 catch
                 {
-                    // ignore cleanup errors
                 }
             }
         }
-        
+
         private byte[] ParseMemoryOutput(string output, int byteCount)
         {
             var result = new byte[byteCount];
@@ -173,6 +184,28 @@ namespace Com_ELF.Services
             }
 
             return result;
+        }
+
+        private static bool IsConnectionProblem(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            string t = text.ToLowerInvariant();
+
+            return
+                t.Contains("cannot connect") ||
+                t.Contains("failed to connect") ||
+                t.Contains("target connection failed") ||
+                t.Contains("no emulators connected") ||
+                t.Contains("connecting to j-link via usb...failed") ||
+                t.Contains("communication timed out") ||
+                t.Contains("could not connect to target") ||
+                t.Contains("error while connecting to j-link") ||
+                t.Contains("cannot connect to target") ||
+                t.Contains("j-link is not connected") ||
+                t.Contains("cannot read memory") ||
+                t.Contains("cannot write memory");
         }
     }
 }

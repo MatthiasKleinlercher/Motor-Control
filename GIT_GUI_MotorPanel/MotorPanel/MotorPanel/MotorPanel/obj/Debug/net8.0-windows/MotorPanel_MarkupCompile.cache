@@ -12,9 +12,9 @@ TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR
 C:\Users\Matthias\Desktop\4AHET\Dipl\AA_Final_Motorcontrol_Solution\GIT_GUI_MotorPanel\MotorPanel\MotorPanel\MotorPanel\App.xaml
 4234383920
 
-14-1166895330
+15-1467576856
 2021754385523
 MainWindow.xaml;MotorPanelBlock.xaml;MotorPanelFOC.xaml;SetupWindow.xaml;
 
-False
+True
 

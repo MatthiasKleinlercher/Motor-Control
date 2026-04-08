@@ -1,5 +1,6 @@
 ﻿using Com_ELF.Models;
 using Com_ELF.Services;
+using MotorPanel.MotorPanel.Services;
 using Syncfusion.UI.Xaml.Gauges;
 using System;
 using System.Collections.Generic;
@@ -56,6 +57,9 @@ namespace MotorPanel
         private uint? _lastFocType;
         private uint? _lastFocControllerType;
 
+        private bool _isJLinkConnected;
+        private bool _connectionErrorLogged;
+
         // ===== Symbol names from your µC =====
         private const string SymWeRef = "We_ref";
         private const string SymWe = "We";
@@ -91,7 +95,7 @@ namespace MotorPanel
             _elfPath = elfPath;
 
             // use a less aggressive poll interval to avoid stressing the probe
-            _pollTimer.Interval = TimeSpan.FromMilliseconds(50);
+            _pollTimer.Interval = TimeSpan.FromMilliseconds(5);
             _pollTimer.Tick += PollTimer_Tick;
 
             // single shared client for this window
@@ -695,17 +699,9 @@ namespace MotorPanel
                 CurrentChart.InvalidateVisual();
                 VoltageChart.InvalidateVisual();
             }
-            catch (Exception ex)
+            catch (JLinkConnectionException)
             {
-                LogEvent("poll error: " + ex.Message);
-
-                // If this looks like a lost-JLink / USB disconnect, start reconnect overlay + loop
-                if (!_isClosing && IsConnectionLostException(ex))
-                {
-                    // start reconnect attempts in background (fire-and-forget)
-                    _ = StartReconnectLoopAsync();
-                    return;
-                }
+                SetJLinkDisconnected("Keine Verbindung zum Mikrocontroller. Warte auf J-Link...");
             }
             finally
             {
@@ -1212,6 +1208,43 @@ namespace MotorPanel
                 return true;
 
             return ex.InnerException != null && IsConnectionLostException(ex.InnerException);
+        }
+
+        private void ShowConnectionOverlay(string message)
+        {
+            ConnectionOverlay.Visibility = Visibility.Visible;
+            ConnectionStatusText.Text = message;
+            LedConnected.Fill = Brushes.WhiteSmoke;
+        }
+
+        private void HideConnectionOverlay()
+        {
+            ConnectionOverlay.Visibility = Visibility.Collapsed;
+            LedConnected.Fill = Brushes.Green;
+        }
+
+        private void SetJLinkDisconnected(string message)
+        {
+            _isJLinkConnected = false;
+            ShowConnectionOverlay(message);
+
+            if (!_connectionErrorLogged)
+            {
+                LogEvent(message);
+                _connectionErrorLogged = true;
+            }
+        }
+
+        private void SetJLinkConnected()
+        {
+            bool wasDisconnected = !_isJLinkConnected;
+
+            _isJLinkConnected = true;
+            _connectionErrorLogged = false;
+            HideConnectionOverlay();
+
+            if (wasDisconnected)
+                LogEvent("J-Link connection restored.");
         }
     }
 }

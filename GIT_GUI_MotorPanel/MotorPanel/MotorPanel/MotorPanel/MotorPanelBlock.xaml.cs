@@ -1,5 +1,6 @@
 ﻿using Com_ELF.Models;
 using Com_ELF.Services;
+using MotorPanel.MotorPanel.Services;
 using Syncfusion.UI.Xaml.Charts;
 using Syncfusion.UI.Xaml.Gauges;
 using System;
@@ -42,11 +43,14 @@ namespace MotorPanel
 
         private Stopwatch? stopwatch;
         private double baseTime = 0.0;
-        private const int MaxPoints = 300;
+        private const int MaxPoints = 2000;
 
         private uint? _lastSystemState;
         private uint? _lastFocType;
         private uint? _lastFocControllerType;
+
+        private bool _isJLinkConnected;
+        private bool _connectionErrorLogged;
 
         // ===== Symbol names from your µC =====
         private const string SymWeRef = "We_ref";
@@ -78,7 +82,7 @@ namespace MotorPanel
             _jlinkSettings = settings;
             _elfPath = elfPath;
 
-            _pollTimer.Interval = TimeSpan.FromMilliseconds(1);
+            _pollTimer.Interval = TimeSpan.FromMilliseconds(5);
             _pollTimer.Tick += PollTimer_Tick;
         }
 
@@ -122,42 +126,33 @@ namespace MotorPanel
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // 3) Window_Loaded: initialisiere Slider-UI (nach InitializeComponent)
-            try
-            {
-                sldChartWindowBlock.Value = _chartWindowSeconds;
-                TxtChartWindowValueBlock.Text = $"{_chartWindowSeconds:F2} s";
-            }
-            catch { }
-
             LogEvent("motor-panel opened");
+
+            ShowConnectionOverlay("Verbinde zum Mikrocontroller...");
+
             await StartupSelfTest();
 
-            _pollTimer.Start();
             stopwatch = Stopwatch.StartNew();
 
             DutycycleSeries.ItemsSource = dutycycleData;
             DutycycleSeries.XBindingPath = "X";
             DutycycleSeries.YBindingPath = "Y";
 
+            SwitchEnableMotorOn();
+            SwitchBlockFocOFF();
+
             try
             {
                 ReloadSymbolsAndBuildReadLayout();
-
-                await SwitchEnableMotorOnAsync();
-                await SwitchBlockFocOffAsync();
-
-                _pollTimer.Start();
-                LogEvent("poll timer started");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("ELF load failed: " + ex.Message,
-                                "ELF error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                ShowConnectionOverlay("ELF konnte nicht geladen werden.");
                 LogEvent("ELF load failed: " + ex.Message);
+                return;
             }
+
+            _pollTimer.Start();
         }
 
         private void ReloadSymbolsAndBuildReadLayout()
@@ -476,30 +471,68 @@ namespace MotorPanel
                 var client = new JLinkCommanderClient(_jlinkSettings);
                 byte[] block = await client.ReadMemoryAsync(_readBlockBaseAddress, _readBlockSize);
 
+                SetJLinkConnected();
+
                 double t = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
+                t -= baseTime;
 
-                if (_chartWindowSeconds > 0.0 && t >= _chartWindowSeconds)
+                if (TryReadFloatFromBlock(block, SymWe, out float we))
                 {
-                    dutycycleData.Clear();
-                    stopwatch?.Restart();
-                    t = 0.0;
-                    LogEvent("chart window full — resetting dutycycle data and restarting time at 0");
+                    NeedleSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
+                    NeedleSpeed.Value = we;
                 }
 
-                // Beispiel: Duty aus block lesen und hinzufügen (mit AddChartPoint-ähnlicher Logik oder direktem dutycycleData.Add)
-                if (TryReadFloatFromBlock(block, SymDuty, out float duty))
+                if (TryReadFloatFromBlock(block, SymWeRef, out float weRef))
                 {
-                    dutycycleData.Add(new ChartPoint { X = t, Y = duty });
+                    PointerSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
+                    PointerSpeed.Value = weRef;
                 }
 
-                // ggf. Update der Achse (DutycycleChart.PrimaryAxis) ähnlich UpdateChartTimeAxis aus FOC.
-                if (DutycycleChart.PrimaryAxis is Syncfusion.UI.Xaml.Charts.NumericalAxis axis)
+                if (TryReadFloatFromBlock(block, SymPcbTemp, out float pcbTemp))
                 {
-                    axis.Minimum = Math.Max(0.0, t - _chartWindowSeconds);
-                    axis.Maximum = Math.Max(_chartWindowSeconds, t);
+                    PointerPCBTemp.Value = pcbTemp;
+                    BarPCBTemp.Value = pcbTemp;
                 }
 
+                if (TryReadFloatFromBlock(block, SymBldcTemp, out float bldcTemp))
+                {
+                    PointerWindingTemp.Value = bldcTemp;
+                    BarWindingTemp.Value = bldcTemp;
+                }
+
+                if (TryReadFloatFromBlock(block, SymIBUS, out float ibus))
+                {
+                    NeedleIBus.BeginAnimation(CircularPointer.ValueProperty, null);
+                    NeedleIBus.Value = ibus;
+                }
+
+                if (TryReadFloatFromBlock(block, SymVBUS, out float vbus))
+                {
+                    NeedleVBus.BeginAnimation(CircularPointer.ValueProperty, null);
+                    NeedleVBus.Value = vbus;
+                }
+
+                if (TryReadUInt8FromBlock(block, SymDirectionCw, out byte directionCw))
+                {
+                    SwitchDirection.IsChecked = directionCw != 0;
+                }
+
+                if (TryReadUInt8FromBlock(block, SymStart, out byte start))
+                {
+                    SwitchStartStop.IsChecked = start != 0;
+                }
+
+                if (TryReadUInt32FromBlock(block, SymSystemState, out uint systemState))
+                {
+                    ApplySystemState(systemState);
+                }
+
+                TrimCollectionsIfNeeded();
                 DutycycleChart.InvalidateVisual();
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Keine Verbindung zum Mikrocontroller. Warte auf J-Link...");
             }
             catch (Exception ex)
             {
@@ -507,6 +540,10 @@ namespace MotorPanel
             }
             finally
             {
+                _pollTimer.Interval = _isJLinkConnected
+                    ? TimeSpan.FromMilliseconds(10)
+                    : TimeSpan.FromMilliseconds(500);
+
                 _pollTimer.Start();
             }
         }
@@ -580,15 +617,16 @@ namespace MotorPanel
                 if (TryParseUserDouble(txtbTargetSpeed.Text, out double speed))
                 {
                     await WriteFloatAsync(SymWeRef, (float)speed);
+                    SetJLinkConnected();
                     LogEvent($"wrote {SymWeRef} = {speed}");
                 }
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
-                MessageBox.Show("Write error: " + ex.Message,
-                                "J-Link write",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
                 LogEvent("write error: " + ex.Message);
             }
         }
@@ -604,6 +642,23 @@ namespace MotorPanel
             {
                 LogEvent("write error: " + ex.Message);
             }
+
+            try
+            {
+                if (TryParseUserDouble(txtbTargetSpeed.Text, out double speed))
+                {
+                    await WriteFloatAsync(SymEnable, 1);
+                    LogEvent($"System enabled");
+                }
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
+            catch (Exception ex)
+            {
+                LogEvent("write error: " + ex.Message);
+            }
         }
 
         private async Task SwitchEnableMotorOffAsync()
@@ -612,6 +667,10 @@ namespace MotorPanel
             {
                 await WriteUInt8Async(SymEnable, 0);
                 LogEvent("System disabled");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -627,6 +686,10 @@ namespace MotorPanel
                 await WriteUInt8Async(SymStart, on ? (byte)1 : (byte)0);
                 LogEvent(on ? "Start = 1" : "Start = 0");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -641,6 +704,10 @@ namespace MotorPanel
                 await WriteUInt8Async(SymDirectionCw, cw ? (byte)1 : (byte)0);
                 LogEvent(cw ? "Direction_CW = 1" : "Direction_CW = 0");
             }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+            }
             catch (Exception ex)
             {
                 LogEvent("write error: " + ex.Message);
@@ -653,6 +720,10 @@ namespace MotorPanel
             {
                 await WriteUInt8Async(SymFoc, 0);
                 LogEvent("Block On");
+            }
+            catch (JLinkConnectionException)
+            {
+                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -692,6 +763,43 @@ namespace MotorPanel
             var setupWindow = new SetupWindow();
             setupWindow.Show();
             Close();
+        }
+
+        private void ShowConnectionOverlay(string message)
+        {
+            ConnectionOverlay.Visibility = Visibility.Visible;
+            ConnectionStatusText.Text = message;
+            LedConnected.Fill = Brushes.WhiteSmoke;
+        }
+
+        private void HideConnectionOverlay()
+        {
+            ConnectionOverlay.Visibility = Visibility.Collapsed;
+            LedConnected.Fill = Brushes.Green;
+        }
+
+        private void SetJLinkDisconnected(string message)
+        {
+            _isJLinkConnected = false;
+            ShowConnectionOverlay(message);
+
+            if (!_connectionErrorLogged)
+            {
+                LogEvent(message);
+                _connectionErrorLogged = true;
+            }
+        }
+
+        private void SetJLinkConnected()
+        {
+            bool wasDisconnected = !_isJLinkConnected;
+
+            _isJLinkConnected = true;
+            _connectionErrorLogged = false;
+            HideConnectionOverlay();
+
+            if (wasDisconnected)
+                LogEvent("J-Link connection restored.");
         }
     }
 }
