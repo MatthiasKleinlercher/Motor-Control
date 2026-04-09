@@ -11,7 +11,7 @@ namespace MotorPanel
         {
             InitializeComponent();
 
-            TbElfPath.Text = @"C:\Users\Matthias\mtw4\Motorcontrol_Infineon_CC1_HTL\Motorsteuerung_V3_1_3\build\last_config\mtb-example-ce240786-empty-app.elf";
+            TbElfPath.Text = @"C:\Users\Matthias\Desktop\4AHET\Dipl\AA_Final_Motorcontrol_Solution\Motorcoontrol_V4\build\last_config\mtb - example - ce240786 - empty - app.elf";
             TbJLinkPath.Text = @"C:\Program Files\SEGGER\JLink_V880\JLink.exe";
             TbDevice.Text = "PSC3XXF_TM";
             TbSpeed.Text = "4000";

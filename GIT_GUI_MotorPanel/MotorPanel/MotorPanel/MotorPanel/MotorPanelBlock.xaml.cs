@@ -6,6 +6,7 @@ using Syncfusion.UI.Xaml.Gauges;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -22,7 +23,6 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using System.Windows.Shapes;
 
 namespace MotorPanel
 {
@@ -30,15 +30,6 @@ namespace MotorPanel
     {
         private readonly JLinkCommanderSettings _jlinkSettings;
         private readonly string _elfPath;
-        private readonly DispatcherTimer _pollTimer = new();
-
-        private Dictionary<string, ElfSymbol> _symbols = new();
-        private readonly Dictionary<string, ReadField> _readFields = new();
-        private readonly HashSet<string> _missingSymbolsLogged = new();
-
-        private uint _readBlockBaseAddress;
-        private int _readBlockSize;
-        private bool _readLayoutReady;
 
         private readonly ObservableCollection<ChartPoint> dutycycleData = new();
 
@@ -50,25 +41,7 @@ namespace MotorPanel
         private uint? _lastFocType;
         private uint? _lastFocControllerType;
 
-        private bool _isJLinkConnected;
-        private bool _connectionErrorLogged;
-
         private MotorDataService? _dataService;
-
-        // ===== Symbol names from your µC =====
-        private const string SymWeRef = "We_ref";
-        private const string SymWe = "We";
-        private const string SymDuty = "Duty";
-        private const string SymPcbTemp = "PCB_Temp";
-        private const string SymBldcTemp = "BLDC_Temp";
-        private const string SymIBUS = "I_Bus";
-        private const string SymVBUS = "V_Bus";
-        private const string SymEnable = "Enable";
-        private const string SymStart = "Start";
-        private const string SymDirectionCw = "Direction_CW";
-        private const string SymFoc = "FOC";
-
-        private const string SymSystemState = "system_state";
 
         // 1) Feld
         private double _chartWindowSeconds = 10.0;
@@ -84,18 +57,6 @@ namespace MotorPanel
 
             _jlinkSettings = settings;
             _elfPath = elfPath;
-
-            _pollTimer.Interval = TimeSpan.FromMilliseconds(5);
-            _pollTimer.Tick += PollTimer_Tick;
-        }
-
-        private sealed class ReadField
-        {
-            public required string Name { get; init; }
-            public required WatchDataType DataType { get; init; }
-            public required uint Address { get; init; }
-            public required int Offset { get; init; }
-            public required int ByteCount { get; init; }
         }
 
         public class ChartPoint
@@ -129,16 +90,36 @@ namespace MotorPanel
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            _dataService = new MotorDataService(_jlinkSettings, _elfPath);
+            LogEvent("motor-panel opened");
+            await StartupSelfTest();
 
+            stopwatch = Stopwatch.StartNew();
+
+            DutycycleSeries.ItemsSource = dutycycleData;
+            DutycycleSeries.XBindingPath = "X";
+            DutycycleSeries.YBindingPath = "Y";
+
+            ShowConnectionOverlay("Verbinde zum Mikrocontroller...");
+
+            _dataService = new MotorDataService(_jlinkSettings, _elfPath);
             _dataService.DataUpdated += DataService_DataUpdated;
             _dataService.ConnectionLost += DataService_ConnectionLost;
             _dataService.ConnectionRestored += DataService_ConnectionRestored;
 
             await _dataService.StartAsync();
+
+            try
+            {
+                await _dataService.SetEnableAsync(true);
+                await _dataService.SetFocAsync(false);
+            }
+            catch (Exception ex)
+            {
+                LogEvent("startup write error: " + ex.Message);
+            }
         }
 
-        private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        private async void Window_Closing(object sender, CancelEventArgs e)
         {
             if (_dataService != null)
             {
@@ -177,8 +158,7 @@ namespace MotorPanel
         {
             Dispatcher.Invoke(() =>
             {
-                ConnectionOverlay.Visibility = Visibility.Visible;
-                ConnectionStatusText.Text = message;
+                ShowConnectionOverlay(message);
             });
         }
 
@@ -186,164 +166,8 @@ namespace MotorPanel
         {
             Dispatcher.Invoke(() =>
             {
-                ConnectionOverlay.Visibility = Visibility.Collapsed;
+                HideConnectionOverlay();
             });
-        }
-
-        private void BuildReadLayout()
-        {
-            _readFields.Clear();
-            _missingSymbolsLogged.Clear();
-
-            var definitions = new Dictionary<string, WatchDataType>
-            {
-                [SymWeRef] = WatchDataType.Float,
-                [SymWe] = WatchDataType.Float,
-                [SymDuty] = WatchDataType.Float,
-                [SymPcbTemp] = WatchDataType.Float,
-                [SymBldcTemp] = WatchDataType.Float,
-                [SymIBUS] = WatchDataType.Float,
-                [SymVBUS] = WatchDataType.Float,
-
-                [SymDirectionCw] = WatchDataType.UInt8,
-                [SymStart] = WatchDataType.UInt8,
-
-                [SymSystemState] = WatchDataType.UInt32
-            };
-
-            var present = new List<(string Name, ElfSymbol Symbol, WatchDataType Type, int ByteCount)>();
-
-            foreach (var def in definitions)
-            {
-                if (_symbols.TryGetValue(def.Key, out var symbol))
-                {
-                    int byteCount = ValueCodec.GetByteCount(def.Value);
-                    present.Add((def.Key, symbol, def.Value, byteCount));
-                }
-                else
-                {
-                    LogMissingSymbolOnce(def.Key);
-                }
-            }
-
-            if (present.Count == 0)
-                throw new InvalidOperationException("None of the expected GUI symbols were found in the ELF.");
-
-            _readBlockBaseAddress = present.Min(p => p.Symbol.Address);
-            uint maxEnd = present.Max(p => p.Symbol.Address + (uint)p.ByteCount);
-            _readBlockSize = checked((int)(maxEnd - _readBlockBaseAddress));
-
-            foreach (var item in present)
-            {
-                _readFields[item.Name] = new ReadField
-                {
-                    Name = item.Name,
-                    DataType = item.Type,
-                    Address = item.Symbol.Address,
-                    Offset = checked((int)(item.Symbol.Address - _readBlockBaseAddress)),
-                    ByteCount = item.ByteCount
-                };
-            }
-
-            _readLayoutReady = true;
-
-            LogEvent($"Prepared J-Link read block: 0x{_readBlockBaseAddress:X8} .. 0x{maxEnd - 1:X8} ({_readBlockSize} bytes)");
-        }
-
-        private void LogMissingSymbolOnce(string name)
-        {
-            if (_missingSymbolsLogged.Add(name))
-                LogEvent($"ELF symbol not found: {name}");
-        }
-
-        private bool TryGetField(string symbolName, out ReadField field)
-        {
-            if (_readFields.TryGetValue(symbolName, out field!))
-                return true;
-
-            LogMissingSymbolOnce(symbolName);
-            return false;
-        }
-
-        private bool TryReadFloatFromBlock(byte[] block, string symbolName, out float value)
-        {
-            value = 0.0f;
-
-            if (!TryGetField(symbolName, out var field))
-                return false;
-
-            if (field.DataType != WatchDataType.Float)
-                return false;
-
-            if (field.Offset + 4 > block.Length)
-                return false;
-
-            value = BitConverter.ToSingle(block, field.Offset);
-            return true;
-        }
-
-        private bool TryReadUInt8FromBlock(byte[] block, string symbolName, out byte value)
-        {
-            value = 0;
-
-            if (!TryGetField(symbolName, out var field))
-                return false;
-
-            if (field.DataType != WatchDataType.UInt8)
-                return false;
-
-            if (field.Offset + 1 > block.Length)
-                return false;
-
-            value = block[field.Offset];
-            return true;
-        }
-
-        private bool TryReadUInt32FromBlock(byte[] block, string symbolName, out uint value)
-        {
-            value = 0;
-
-            if (!TryGetField(symbolName, out var field))
-                return false;
-
-            if (field.DataType != WatchDataType.UInt32)
-                return false;
-
-            if (field.Offset + 4 > block.Length)
-                return false;
-
-            value = BitConverter.ToUInt32(block, field.Offset);
-            return true;
-        }
-
-        private async Task WriteFloatAsync(string symbolName, float value)
-        {
-            if (!_symbols.TryGetValue(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_jlinkSettings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.Float);
-            await client.WriteScalarAsync(symbol.Address, raw);
-        }
-
-        private async Task WriteUInt8Async(string symbolName, byte value)
-        {
-            if (!_symbols.TryGetValue(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_jlinkSettings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(), WatchDataType.UInt8);
-            await client.WriteScalarAsync(symbol.Address, raw);
-        }
-
-        private async Task WriteUInt32Async(string symbolName, uint value)
-        {
-            if (!_symbols.TryGetValue(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_jlinkSettings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(), WatchDataType.UInt32);
-            await client.WriteScalarAsync(symbol.Address, raw);
         }
 
         private async Task StartupSelfTest()
@@ -401,13 +225,6 @@ namespace MotorPanel
             );
 
             LogEvent("startup self-test done");
-        }
-
-        private async void MenuItemSelfTest_Click(object sender, RoutedEventArgs e)
-        {
-            LogEvent("self-test started");
-            await StartupSelfTest();
-            LogEvent("self-test finished");
         }
 
         private void AnimatePointer(CircularPointer pointer, double toValue)
@@ -478,95 +295,7 @@ namespace MotorPanel
             LogEvent($"Chart window set to {_chartWindowSeconds:F2} s");
         }
 
-        // 5) PollTimer_Tick: reset dutycycleData wenn die Zeit erreicht ist
-        private async void PollTimer_Tick(object? sender, EventArgs e)
-        {
-            if (!_readLayoutReady)
-                return;
-
-            _pollTimer.Stop();
-
-            try
-            {
-                var client = new JLinkCommanderClient(_jlinkSettings);
-                byte[] block = await client.ReadMemoryAsync(_readBlockBaseAddress, _readBlockSize);
-
-                SetJLinkConnected();
-
-                double t = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
-                t -= baseTime;
-
-                if (TryReadFloatFromBlock(block, SymWe, out float we))
-                {
-                    NeedleSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
-                    NeedleSpeed.Value = we;
-                }
-
-                if (TryReadFloatFromBlock(block, SymWeRef, out float weRef))
-                {
-                    PointerSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
-                    PointerSpeed.Value = weRef;
-                }
-
-                if (TryReadFloatFromBlock(block, SymPcbTemp, out float pcbTemp))
-                {
-                    PointerPCBTemp.Value = pcbTemp;
-                    BarPCBTemp.Value = pcbTemp;
-                }
-
-                if (TryReadFloatFromBlock(block, SymBldcTemp, out float bldcTemp))
-                {
-                    PointerWindingTemp.Value = bldcTemp;
-                    BarWindingTemp.Value = bldcTemp;
-                }
-
-                if (TryReadFloatFromBlock(block, SymIBUS, out float ibus))
-                {
-                    NeedleIBus.BeginAnimation(CircularPointer.ValueProperty, null);
-                    NeedleIBus.Value = ibus;
-                }
-
-                if (TryReadFloatFromBlock(block, SymVBUS, out float vbus))
-                {
-                    NeedleVBus.BeginAnimation(CircularPointer.ValueProperty, null);
-                    NeedleVBus.Value = vbus;
-                }
-
-                if (TryReadUInt8FromBlock(block, SymDirectionCw, out byte directionCw))
-                {
-                    SwitchDirection.IsChecked = directionCw != 0;
-                }
-
-                if (TryReadUInt8FromBlock(block, SymStart, out byte start))
-                {
-                    SwitchStartStop.IsChecked = start != 0;
-                }
-
-                if (TryReadUInt32FromBlock(block, SymSystemState, out uint systemState))
-                {
-                    ApplySystemState(systemState);
-                }
-
-                TrimCollectionsIfNeeded();
-                DutycycleChart.InvalidateVisual();
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Keine Verbindung zum Mikrocontroller. Warte auf J-Link...");
-            }
-            catch (Exception ex)
-            {
-                LogEvent("poll error: " + ex.Message);
-            }
-            finally
-            {
-                _pollTimer.Interval = _isJLinkConnected
-                    ? TimeSpan.FromMilliseconds(10)
-                    : TimeSpan.FromMilliseconds(500);
-
-                _pollTimer.Start();
-            }
-        }
+        
 
         private void ApplySystemState(uint state)
         {
@@ -632,18 +361,16 @@ namespace MotorPanel
 
         private async void BtnApplyTarget_Click(object sender, RoutedEventArgs e)
         {
+            if (_dataService == null)
+                return;
+
             try
             {
                 if (TryParseUserDouble(txtbTargetSpeed.Text, out double speed))
                 {
-                    await WriteFloatAsync(SymWeRef, (float)speed);
-                    SetJLinkConnected();
-                    LogEvent($"wrote {SymWeRef} = {speed}");
+                    await _dataService.SetSpeedReferenceAsync((float)speed);
+                    LogEvent($"wrote We_ref = {speed}");
                 }
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -653,27 +380,13 @@ namespace MotorPanel
 
         private async Task SwitchEnableMotorOnAsync()
         {
-            try
-            {
-                await WriteUInt8Async(SymEnable, 1);
-                LogEvent("System enabled");
-            }
-            catch (Exception ex)
-            {
-                LogEvent("write error: " + ex.Message);
-            }
+            if (_dataService == null)
+                return;
 
             try
             {
-                if (TryParseUserDouble(txtbTargetSpeed.Text, out double speed))
-                {
-                    await WriteFloatAsync(SymEnable, 1);
-                    LogEvent($"System enabled");
-                }
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+                await _dataService.SetEnableAsync(true);
+                LogEvent("System enabled");
             }
             catch (Exception ex)
             {
@@ -683,14 +396,13 @@ namespace MotorPanel
 
         private async Task SwitchEnableMotorOffAsync()
         {
+            if (_dataService == null)
+                return;
+
             try
             {
-                await WriteUInt8Async(SymEnable, 0);
+                await _dataService.SetEnableAsync(false);
                 LogEvent("System disabled");
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -700,15 +412,15 @@ namespace MotorPanel
 
         private async void SwitchStartStop_Click(object sender, RoutedEventArgs e)
         {
+            if (_dataService == null)
+                return;
+
             bool on = SwitchStartStop.IsChecked == true;
+
             try
             {
-                await WriteUInt8Async(SymStart, on ? (byte)1 : (byte)0);
+                await _dataService.SetStartAsync(on);
                 LogEvent(on ? "Start = 1" : "Start = 0");
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -718,15 +430,15 @@ namespace MotorPanel
 
         private async void SwitchDirection_Click(object sender, RoutedEventArgs e)
         {
+            if (_dataService == null)
+                return;
+
             bool cw = SwitchDirection.IsChecked == true;
+
             try
             {
-                await WriteUInt8Async(SymDirectionCw, cw ? (byte)1 : (byte)0);
+                await _dataService.SetDirectionAsync(cw);
                 LogEvent(cw ? "Direction_CW = 1" : "Direction_CW = 0");
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
             }
             catch (Exception ex)
             {
@@ -736,14 +448,13 @@ namespace MotorPanel
 
         private async Task SwitchBlockFocOffAsync()
         {
+            if (_dataService == null)
+                return;
+
             try
             {
-                await WriteUInt8Async(SymFoc, 0);
-                LogEvent("Block On");
-            }
-            catch (JLinkConnectionException)
-            {
-                SetJLinkDisconnected("Schreiben nicht möglich. Keine J-Link-Verbindung.");
+                await _dataService.SetFocAsync(false);
+                LogEvent("Block mode active");
             }
             catch (Exception ex)
             {
@@ -796,30 +507,6 @@ namespace MotorPanel
         {
             ConnectionOverlay.Visibility = Visibility.Collapsed;
             LedConnected.Fill = Brushes.Green;
-        }
-
-        private void SetJLinkDisconnected(string message)
-        {
-            _isJLinkConnected = false;
-            ShowConnectionOverlay(message);
-
-            if (!_connectionErrorLogged)
-            {
-                LogEvent(message);
-                _connectionErrorLogged = true;
-            }
-        }
-
-        private void SetJLinkConnected()
-        {
-            bool wasDisconnected = !_isJLinkConnected;
-
-            _isJLinkConnected = true;
-            _connectionErrorLogged = false;
-            HideConnectionOverlay();
-
-            if (wasDisconnected)
-                LogEvent("J-Link connection restored.");
         }
     }
 }

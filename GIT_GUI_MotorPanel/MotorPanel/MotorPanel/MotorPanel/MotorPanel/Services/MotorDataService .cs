@@ -1,18 +1,16 @@
 ﻿using Com_ELF.Models;
-using MotorPanel.MotorPanel.Services;
+using Com_ELF.Services;
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Com_ELF.Services
+namespace MotorPanel.MotorPanel.Services
 {
     public sealed class MotorDataService : IDisposable
     {
         private readonly JLinkCommanderSettings _settings;
         private readonly MotorSymbolMap _symbolMap;
-        private readonly TimeSpan _connectedInterval;
-        private readonly TimeSpan _disconnectedInterval;
 
         private CancellationTokenSource? _cts;
         private Task? _workerTask;
@@ -39,24 +37,15 @@ namespace Com_ELF.Services
             }
         }
 
-        public bool IsRunning => _workerTask != null && !_workerTask.IsCompleted;
-
-        public MotorDataService(
-            JLinkCommanderSettings settings,
-            string elfPath,
-            TimeSpan? connectedInterval = null,
-            TimeSpan? disconnectedInterval = null)
+        public MotorDataService(JLinkCommanderSettings settings, string elfPath)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _symbolMap = new MotorSymbolMap(elfPath);
-
-            _connectedInterval = connectedInterval ?? TimeSpan.FromMilliseconds(5);
-            _disconnectedInterval = disconnectedInterval ?? TimeSpan.FromMilliseconds(250);
         }
 
         public Task StartAsync()
         {
-            if (IsRunning)
+            if (_workerTask != null && !_workerTask.IsCompleted)
                 return Task.CompletedTask;
 
             _cts = new CancellationTokenSource();
@@ -87,36 +76,6 @@ namespace Com_ELF.Services
             _workerTask = null;
         }
 
-        public async Task WriteFloatAsync(string symbolName, float value)
-        {
-            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_settings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.Float);
-            await client.WriteScalarAsync(symbol.Address, raw);
-        }
-
-        public async Task WriteUInt8Async(string symbolName, byte value)
-        {
-            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_settings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt8);
-            await client.WriteScalarAsync(symbol.Address, raw);
-        }
-
-        public async Task WriteUInt32Async(string symbolName, uint value)
-        {
-            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
-                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
-
-            var client = new JLinkCommanderClient(_settings);
-            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt32);
-            await client.WriteScalarAsync(symbol.Address, raw);
-        }
-
         private async Task RunAsync(CancellationToken token)
         {
             bool lastConnected = false;
@@ -143,7 +102,7 @@ namespace Com_ELF.Services
                         ConnectionRestored?.Invoke(this, EventArgs.Empty);
                     }
 
-                    await Task.Delay(_connectedInterval, token);
+                    await Task.Delay(5, token);
                 }
                 catch (JLinkConnectionException ex)
                 {
@@ -167,7 +126,7 @@ namespace Com_ELF.Services
                         ConnectionLost?.Invoke(this, ex.Message);
                     }
 
-                    await Task.Delay(_disconnectedInterval, token);
+                    await Task.Delay(250, token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -188,7 +147,7 @@ namespace Com_ELF.Services
                     }
 
                     DataUpdated?.Invoke(this, snapshot);
-                    await Task.Delay(_disconnectedInterval, token);
+                    await Task.Delay(250, token);
                 }
             }
         }
@@ -223,7 +182,7 @@ namespace Com_ELF.Services
 
                 SystemState = ReadUInt32(block, "system_state"),
                 FocType = ReadUInt32(block, "foc_type"),
-                FocControllerType = ReadUInt32(block, "foc_controller_type"),
+                FocControllerType = ReadUInt32(block, "foc_controller_type")
             };
         }
 
@@ -259,6 +218,46 @@ namespace Com_ELF.Services
 
             return BitConverter.ToUInt32(block, field.Offset);
         }
+
+        private async Task WriteFloatAsync(string symbolName, float value)
+        {
+            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
+
+            var client = new JLinkCommanderClient(_settings);
+            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.Float);
+            await client.WriteScalarAsync(symbol.Address, raw);
+        }
+
+        private async Task WriteUInt8Async(string symbolName, byte value)
+        {
+            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
+
+            var client = new JLinkCommanderClient(_settings);
+            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt8);
+            await client.WriteScalarAsync(symbol.Address, raw);
+        }
+
+        private async Task WriteUInt32Async(string symbolName, uint value)
+        {
+            if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
+
+            var client = new JLinkCommanderClient(_settings);
+            byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt32);
+            await client.WriteScalarAsync(symbol.Address, raw);
+        }
+
+        public Task SetEnableAsync(bool on) => WriteUInt8Async("Enable", on ? (byte)1 : (byte)0);
+        public Task SetStartAsync(bool on) => WriteUInt8Async("Start", on ? (byte)1 : (byte)0);
+        public Task SetDirectionAsync(bool cw) => WriteUInt8Async("Direction_CW", cw ? (byte)1 : (byte)0);
+        public Task SetFocAsync(bool focOn) => WriteUInt8Async("FOC", focOn ? (byte)1 : (byte)0);
+        public Task SetSpeedReferenceAsync(float speed) => WriteFloatAsync("We_ref", speed);
+        public Task SetTorqueReferenceAsync(float iqRef) => WriteFloatAsync("Iq_ref", iqRef);
+        public Task SetTorqueControlledAsync(bool torqueMode) => WriteUInt8Async("Torque_Controlled", torqueMode ? (byte)1 : (byte)0);
+        public Task SetSensoredAsync(bool sensored) => WriteUInt8Async("Sensored", sensored ? (byte)1 : (byte)0);
+        public Task SetFocControllerTypeAsync(uint value) => WriteUInt32Async("foc_controller_type", value);
 
         public void Dispose()
         {

@@ -21,8 +21,8 @@ namespace MotorPanel.MotorPanel.Services
         private readonly Dictionary<string, ElfSymbol> _symbols;
         private readonly Dictionary<string, FieldInfo> _fields = new();
 
-        public uint ReadBlockBaseAddress { get; private set; }
-        public int ReadBlockSize { get; private set; }
+        public uint ReadBlockBaseAddress { get; }
+        public int ReadBlockSize { get; }
 
         public MotorSymbolMap(string elfPath)
         {
@@ -34,17 +34,6 @@ namespace MotorPanel.MotorPanel.Services
                                       .Select(g => g.First())
                                       .ToDictionary(s => s.Name, s => s);
 
-            BuildLayout();
-        }
-
-        public bool TryGetField(string name, out FieldInfo field) =>
-            _fields.TryGetValue(name, out field!);
-
-        public bool TryGetSymbol(string name, out ElfSymbol symbol) =>
-            _symbols.TryGetValue(name, out symbol!);
-
-        private void BuildLayout()
-        {
             var definitions = new Dictionary<string, WatchDataType>
             {
                 ["We_ref"] = WatchDataType.Float,
@@ -69,7 +58,7 @@ namespace MotorPanel.MotorPanel.Services
 
                 ["system_state"] = WatchDataType.UInt32,
                 ["foc_type"] = WatchDataType.UInt32,
-                ["foc_controller_type"] = WatchDataType.UInt32,
+                ["foc_controller_type"] = WatchDataType.UInt32
             };
 
             var present = new List<(string Name, ElfSymbol Symbol, WatchDataType Type, int ByteCount)>();
@@ -102,5 +91,11 @@ namespace MotorPanel.MotorPanel.Services
                 };
             }
         }
+
+        public bool TryGetField(string name, out FieldInfo field) =>
+            _fields.TryGetValue(name, out field!);
+
+        public bool TryGetSymbol(string name, out ElfSymbol symbol) =>
+            _symbols.TryGetValue(name, out symbol!);
     }
 }
