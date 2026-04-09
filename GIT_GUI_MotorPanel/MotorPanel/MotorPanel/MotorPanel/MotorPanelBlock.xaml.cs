@@ -22,6 +22,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Windows.Shapes;
 
 namespace MotorPanel
 {
@@ -51,6 +52,8 @@ namespace MotorPanel
 
         private bool _isJLinkConnected;
         private bool _connectionErrorLogged;
+
+        private MotorDataService? _dataService;
 
         // ===== Symbol names from your µC =====
         private const string SymWeRef = "We_ref";
@@ -126,48 +129,65 @@ namespace MotorPanel
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            LogEvent("motor-panel opened");
+            _dataService = new MotorDataService(_jlinkSettings, _elfPath);
 
-            ShowConnectionOverlay("Verbinde zum Mikrocontroller...");
+            _dataService.DataUpdated += DataService_DataUpdated;
+            _dataService.ConnectionLost += DataService_ConnectionLost;
+            _dataService.ConnectionRestored += DataService_ConnectionRestored;
 
-            await StartupSelfTest();
-
-            stopwatch = Stopwatch.StartNew();
-
-            DutycycleSeries.ItemsSource = dutycycleData;
-            DutycycleSeries.XBindingPath = "X";
-            DutycycleSeries.YBindingPath = "Y";
-
-            SwitchEnableMotorOn();
-            SwitchBlockFocOFF();
-
-            try
-            {
-                ReloadSymbolsAndBuildReadLayout();
-            }
-            catch (Exception ex)
-            {
-                ShowConnectionOverlay("ELF konnte nicht geladen werden.");
-                LogEvent("ELF load failed: " + ex.Message);
-                return;
-            }
-
-            _pollTimer.Start();
+            await _dataService.StartAsync();
         }
 
-        private void ReloadSymbolsAndBuildReadLayout()
+        private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(_elfPath) || !File.Exists(_elfPath))
-                throw new FileNotFoundException("ELF file not found.", _elfPath);
+            if (_dataService != null)
+            {
+                await _dataService.StopAsync();
+                _dataService.Dispose();
+            }
+        }
 
-            _symbols = ElfSymbolReader.ReadObjectSymbols(_elfPath)
-                                      .GroupBy(s => s.Name)
-                                      .Select(g => g.First())
-                                      .ToDictionary(s => s.Name, s => s);
+        private void DataService_DataUpdated(object? sender, MotorDataSnapshot data)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (!data.IsConnected)
+                {
+                    ConnectionOverlay.Visibility = Visibility.Visible;
+                    ConnectionStatusText.Text = data.StatusMessage ?? "Keine Verbindung";
+                    return;
+                }
 
-            LogEvent($"Loaded {_symbols.Count} ELF symbols.");
+                ConnectionOverlay.Visibility = Visibility.Collapsed;
 
-            BuildReadLayout();
+                NeedleSpeed.Value = data.We;
+                PointerSpeed.Value = data.WeRef;
+                NeedleIBus.Value = data.IBus;
+                NeedleVBus.Value = data.VBus;
+
+                PointerPCBTemp.Value = data.PcbTemp;
+                BarPCBTemp.Value = data.PcbTemp;
+
+                PointerWindingTemp.Value = data.BldcTemp;
+                BarWindingTemp.Value = data.BldcTemp;
+            });
+        }
+
+        private void DataService_ConnectionLost(object? sender, string message)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                ConnectionOverlay.Visibility = Visibility.Visible;
+                ConnectionStatusText.Text = message;
+            });
+        }
+
+        private void DataService_ConnectionRestored(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                ConnectionOverlay.Visibility = Visibility.Collapsed;
+            });
         }
 
         private void BuildReadLayout()

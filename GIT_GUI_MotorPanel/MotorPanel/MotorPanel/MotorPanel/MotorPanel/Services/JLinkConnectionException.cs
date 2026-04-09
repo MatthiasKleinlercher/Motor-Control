@@ -4,12 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MotorPanel.MotorPanel.Services
+namespace Com_ELF.Services
 {
-    //internal class JLinkConnectionException
-    //{
-    //}
-
     public sealed class JLinkConnectionException : Exception
     {
         public JLinkConnectionException(string message) : base(message) { }

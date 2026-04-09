@@ -23,6 +23,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Windows.Shapes;
 
 ///
 
@@ -59,6 +60,8 @@ namespace MotorPanel
 
         private bool _isJLinkConnected;
         private bool _connectionErrorLogged;
+
+        private MotorDataService? _dataService;
 
         // ===== Symbol names from your µC =====
         private const string SymWeRef = "We_ref";
@@ -145,62 +148,65 @@ namespace MotorPanel
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            FlushPendingEventLogs();
+            _dataService = new MotorDataService(_jlinkSettings, _elfPath);
 
-            try
+            _dataService.DataUpdated += DataService_DataUpdated;
+            _dataService.ConnectionLost += DataService_ConnectionLost;
+            _dataService.ConnectionRestored += DataService_ConnectionRestored;
+
+            await _dataService.StartAsync();
+        }
+
+        private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_dataService != null)
             {
-                if (sldChartWindow != null)
+                await _dataService.StopAsync();
+                _dataService.Dispose();
+            }
+        }
+
+        private void DataService_DataUpdated(object? sender, MotorDataSnapshot data)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (!data.IsConnected)
                 {
-                    sldChartWindow.Value = _chartWindowSeconds;
+                    ConnectionOverlay.Visibility = Visibility.Visible;
+                    ConnectionStatusText.Text = data.StatusMessage ?? "Keine Verbindung";
+                    return;
                 }
 
-                if (TxtChartWindowValue != null)
-                    TxtChartWindowValue.Text = $"{_chartWindowSeconds:F2} s";
-            }
-            catch
+                ConnectionOverlay.Visibility = Visibility.Collapsed;
+
+                NeedleSpeed.Value = data.We;
+                PointerSpeed.Value = data.WeRef;
+                NeedleIBus.Value = data.IBus;
+                NeedleVBus.Value = data.VBus;
+
+                PointerPCBTemp.Value = data.PcbTemp;
+                BarPCBTemp.Value = data.PcbTemp;
+
+                PointerWindingTemp.Value = data.BldcTemp;
+                BarWindingTemp.Value = data.BldcTemp;
+            });
+        }
+
+        private void DataService_ConnectionLost(object? sender, string message)
+        {
+            Dispatcher.Invoke(() =>
             {
-                // ignore initialization-time UI glitches
-            }
+                ConnectionOverlay.Visibility = Visibility.Visible;
+                ConnectionStatusText.Text = message;
+            });
+        }
 
-            LogEvent("motor-panel opened");
-            await StartupSelfTest();
-
-            stopwatch = Stopwatch.StartNew();
-
-            IdSeries.ItemsSource = idData;
-            IdSeries.XBindingPath = "X";
-            IdSeries.YBindingPath = "Y";
-
-            IqSeries.ItemsSource = iqData;
-            IqSeries.XBindingPath = "X";
-            IqSeries.YBindingPath = "Y";
-
-            vdSeries.ItemsSource = vdData;
-            vdSeries.XBindingPath = "X";
-            vdSeries.YBindingPath = "Y";
-
-            vqSeries.ItemsSource = vqData;
-            vqSeries.XBindingPath = "X";
-            vqSeries.YBindingPath = "Y";
-
-            try
+        private void DataService_ConnectionRestored(object? sender, EventArgs e)
+        {
+            Dispatcher.Invoke(() =>
             {
-                ReloadSymbolsAndBuildReadLayout();
-
-                await SwitchEnableMotorOnAsync();
-                await SwitchBlockFocOnAsync();
-
-                _pollTimer.Start();
-                LogEvent("poll timer started");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ELF load failed: " + ex.Message,
-                                "ELF error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                LogEvent("ELF load failed: " + ex.Message);
-            }
+                ConnectionOverlay.Visibility = Visibility.Collapsed;
+            });
         }
 
         private void ReloadSymbolsAndBuildReadLayout()
