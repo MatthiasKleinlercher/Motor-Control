@@ -13,4 +13,12 @@
     <SourceRoot Include="C:\Users\Matthias\.nuget\packages\" />
     <SourceRoot Include="C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages\" />
   </ItemGroup>
+  <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <PkgSyncfusion_Shared_WPF Condition=" '$(PkgSyncfusion_Shared_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.shared.wpf\33.1.47</PkgSyncfusion_Shared_WPF>
+    <PkgSyncfusion_Tools_WPF Condition=" '$(PkgSyncfusion_Tools_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.tools.wpf\33.1.47</PkgSyncfusion_Tools_WPF>
+    <PkgSyncfusion_SfGauge_WPF Condition=" '$(PkgSyncfusion_SfGauge_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.sfgauge.wpf\33.1.47</PkgSyncfusion_SfGauge_WPF>
+    <PkgSyncfusion_SfChart_WPF Condition=" '$(PkgSyncfusion_SfChart_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.sfchart.wpf\33.1.47</PkgSyncfusion_SfChart_WPF>
+    <PkgSyncfusion_OlapShared_WPF Condition=" '$(PkgSyncfusion_OlapShared_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.olapshared.wpf\33.1.47</PkgSyncfusion_OlapShared_WPF>
+    <PkgSyncfusion_OlapGauge_WPF Condition=" '$(PkgSyncfusion_OlapGauge_WPF)' == '' ">C:\Users\Matthias\.nuget\packages\syncfusion.olapgauge.wpf\33.1.47</PkgSyncfusion_OlapGauge_WPF>
+  </PropertyGroup>
 </Project>

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MotorPanelV2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ad18e77716c36e133276105680e59ca0b934058")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5a2fa3f4a05d0d55557703bfaee852ad3a66ba0d")]
 [assembly: System.Reflection.AssemblyProductAttribute("MotorPanelV2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MotorPanelV2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -38,25 +38,31 @@ namespace MotorPanel
         private const int MaxPoints = 2000;
 
         private uint? _lastSystemState;
-        private uint? _lastFocType;
-        private uint? _lastFocControllerType;
+
+        private readonly DispatcherTimer _uiTimer = new();
+        private MotorDataSnapshot? _latestUiData;
 
         private MotorDataService? _dataService;
 
-        // 1) Feld
         private double _chartWindowSeconds = 10.0;
+
+        private bool _isClosing;
 
         public MotorPanelBlock() : this(new JLinkCommanderSettings(), string.Empty)
         {
         }
 
-        // 2) Konstruktor: poll every 1 ms
         public MotorPanelBlock(JLinkCommanderSettings settings, string elfPath)
         {
             InitializeComponent();
 
             _jlinkSettings = settings;
             _elfPath = elfPath;
+
+            _uiTimer.Interval = TimeSpan.FromMilliseconds(40);
+            _uiTimer.Tick += UiTimer_Tick;
+
+            this.Closing += Window_Closing;
         }
 
         public class ChartPoint
@@ -94,6 +100,7 @@ namespace MotorPanel
             await StartupSelfTest();
 
             stopwatch = Stopwatch.StartNew();
+            _uiTimer.Start();
 
             DutycycleSeries.ItemsSource = dutycycleData;
             DutycycleSeries.XBindingPath = "X";
@@ -121,53 +128,84 @@ namespace MotorPanel
 
         private async void Window_Closing(object sender, CancelEventArgs e)
         {
+            if (_isClosing)
+                return;
+
+            _isClosing = true;
+
+            _uiTimer.Stop();
+
             if (_dataService != null)
             {
+                _dataService.DataUpdated -= DataService_DataUpdated;
+                _dataService.ConnectionLost -= DataService_ConnectionLost;
+                _dataService.ConnectionRestored -= DataService_ConnectionRestored;
+
                 await _dataService.StopAsync();
                 _dataService.Dispose();
+                _dataService = null;
             }
         }
 
         private void DataService_DataUpdated(object? sender, MotorDataSnapshot data)
         {
-            Dispatcher.Invoke(() =>
+            _latestUiData = data;
+        }
+
+        private void UiTimer_Tick(object? sender, EventArgs e)
+        {
+            if (_latestUiData == null)
+                return;
+
+            var data = _latestUiData;
+
+            if (!data.IsConnected)
             {
-                if (!data.IsConnected)
-                {
-                    ConnectionOverlay.Visibility = Visibility.Visible;
-                    ConnectionStatusText.Text = data.StatusMessage ?? "Keine Verbindung";
-                    return;
-                }
+                ShowConnectionOverlay(data.StatusMessage ?? "Keine Verbindung");
+                return;
+            }
 
-                ConnectionOverlay.Visibility = Visibility.Collapsed;
+            HideConnectionOverlay();
 
-                NeedleSpeed.Value = data.We;
-                PointerSpeed.Value = data.WeRef;
-                NeedleIBus.Value = data.IBus;
-                NeedleVBus.Value = data.VBus;
+            double t = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
 
-                PointerPCBTemp.Value = data.PcbTemp;
-                BarPCBTemp.Value = data.PcbTemp;
+            NeedleSpeed.Value = data.We;
+            PointerSpeed.Value = data.WeRef;
+            NeedleIBus.Value = data.IBus;
+            NeedleVBus.Value = data.VBus;
 
-                PointerWindingTemp.Value = data.BldcTemp;
-                BarWindingTemp.Value = data.BldcTemp;
-            });
+            PointerPCBTemp.Value = data.PcbTemp;
+            BarPCBTemp.Value = data.PcbTemp;
+
+            PointerWindingTemp.Value = data.BldcTemp;
+            BarWindingTemp.Value = data.BldcTemp;
+
+            SwitchDirection.IsChecked = data.DirectionCw != 0;
+            SwitchStartStop.IsChecked = data.Start != 0;
+
+            dutycycleData.Add(new ChartPoint { X = t, Y = data.Duty });
+            TrimCollectionsIfNeeded();
+
+            UpdateChartTimeAxis(t);
+            ApplySystemState(data.SystemState);
+
+            DutycycleChart.InvalidateVisual();
         }
 
         private void DataService_ConnectionLost(object? sender, string message)
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 ShowConnectionOverlay(message);
-            });
+            }));
         }
 
         private void DataService_ConnectionRestored(object? sender, EventArgs e)
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 HideConnectionOverlay();
-            });
+            }));
         }
 
         private async Task StartupSelfTest()
@@ -269,6 +307,19 @@ namespace MotorPanel
             EventLogListBox.ScrollIntoView(EventLogListBox.Items[0]);
         }
 
+        private void UpdateChartTimeAxis(double currentTime)
+        {
+            double minTime = Math.Max(0.0, currentTime - _chartWindowSeconds);
+            double maxTime = Math.Max(_chartWindowSeconds, currentTime);
+
+            if (DutycycleChart.PrimaryAxis is Syncfusion.UI.Xaml.Charts.NumericalAxis dutycycleAxis)
+            {
+                dutycycleAxis.Minimum = minTime;
+                dutycycleAxis.Maximum = maxTime;
+                dutycycleAxis.Header = "time [s]";
+            }
+        }
+
         private void TrimCollectionsIfNeeded()
         {
             while (dutycycleData.Count > MaxPoints)
@@ -287,15 +338,29 @@ namespace MotorPanel
             }
         }
 
-        // 4) Slider-Handler
         private void sldChartWindowBlock_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             _chartWindowSeconds = Math.Round(e.NewValue, 2);
-            TxtChartWindowValueBlock.Text = $"{_chartWindowSeconds:F2} s";
-            LogEvent($"Chart window set to {_chartWindowSeconds:F2} s");
-        }
 
-        
+            if (TxtChartWindowValueBlock != null)
+                TxtChartWindowValueBlock.Text = $"{_chartWindowSeconds:F2} s";
+
+            if (DutycycleChart != null)
+            {
+                try
+                {
+                    double currentTime = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
+                    UpdateChartTimeAxis(currentTime);
+                    DutycycleChart.InvalidateVisual();
+                }
+                catch
+                {
+                }
+            }
+
+            if (IsLoaded)
+                LogEvent($"Chart window set to {_chartWindowSeconds:F2} s");
+        }
 
         private void ApplySystemState(uint state)
         {
@@ -489,10 +554,37 @@ namespace MotorPanel
 
         private async void BackToSetupWindow_Click(object sender, RoutedEventArgs e)
         {
-            await SwitchEnableMotorOffAsync();
+            if (_isClosing)
+                return;
+
+            _isClosing = true;
+
+            _uiTimer.Stop();
+
+            try
+            {
+                await SwitchEnableMotorOffAsync();
+            }
+            catch (Exception ex)
+            {
+                LogEvent("shutdown write error: " + ex.Message);
+            }
+
+            if (_dataService != null)
+            {
+                _dataService.DataUpdated -= DataService_DataUpdated;
+                _dataService.ConnectionLost -= DataService_ConnectionLost;
+                _dataService.ConnectionRestored -= DataService_ConnectionRestored;
+
+                await _dataService.StopAsync();
+                _dataService.Dispose();
+                _dataService = null;
+            }
 
             var setupWindow = new SetupWindow();
             setupWindow.Show();
+
+            Closing -= Window_Closing;
             Close();
         }
 

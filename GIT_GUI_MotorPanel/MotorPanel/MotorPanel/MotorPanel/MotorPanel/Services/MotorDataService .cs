@@ -16,6 +16,9 @@ namespace MotorPanel.MotorPanel.Services
         private Task? _workerTask;
         private readonly object _sync = new();
 
+        private readonly SemaphoreSlim _ioLock = new(1, 1);
+        private readonly JLinkCommanderClient _client;
+
         private MotorDataSnapshot _latest = new()
         {
             IsConnected = false,
@@ -41,6 +44,7 @@ namespace MotorPanel.MotorPanel.Services
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _symbolMap = new MotorSymbolMap(elfPath);
+            _client = new JLinkCommanderClient(_settings);
         }
 
         public Task StartAsync()
@@ -85,7 +89,17 @@ namespace MotorPanel.MotorPanel.Services
                 try
                 {
                     var client = new JLinkCommanderClient(_settings);
-                    byte[] block = await client.ReadMemoryAsync(_symbolMap.ReadBlockBaseAddress, _symbolMap.ReadBlockSize);
+
+                    byte[] block;
+                    await _ioLock.WaitAsync(token);
+                    try
+                    {
+                        block = await _client.ReadMemoryAsync(_symbolMap.ReadBlockBaseAddress, _symbolMap.ReadBlockSize);
+                    }
+                    finally
+                    {
+                        _ioLock.Release();
+                    }
 
                     var snapshot = CreateSnapshot(block, true, "Connected");
 
@@ -102,15 +116,17 @@ namespace MotorPanel.MotorPanel.Services
                         ConnectionRestored?.Invoke(this, EventArgs.Empty);
                     }
 
-                    await Task.Delay(5, token);
+                    await Task.Delay(20, token);
                 }
                 catch (JLinkConnectionException ex)
                 {
+                    string message = ex.Message;
+
                     var snapshot = new MotorDataSnapshot
                     {
                         TimestampUtc = DateTime.UtcNow,
                         IsConnected = false,
-                        StatusMessage = ex.Message
+                        StatusMessage = message
                     };
 
                     lock (_sync)
@@ -120,10 +136,12 @@ namespace MotorPanel.MotorPanel.Services
 
                     DataUpdated?.Invoke(this, snapshot);
 
-                    if (lastConnected)
+                    bool wasConnected = lastConnected;
+                    lastConnected = false;
+
+                    if (wasConnected)
                     {
-                        lastConnected = false;
-                        ConnectionLost?.Invoke(this, ex.Message);
+                        ConnectionLost?.Invoke(this, message);
                     }
 
                     await Task.Delay(250, token);
@@ -134,11 +152,13 @@ namespace MotorPanel.MotorPanel.Services
                 }
                 catch (Exception ex)
                 {
+                    string message = "Read error: " + ex.Message;
+
                     var snapshot = new MotorDataSnapshot
                     {
                         TimestampUtc = DateTime.UtcNow,
                         IsConnected = false,
-                        StatusMessage = "Read error: " + ex.Message
+                        StatusMessage = message
                     };
 
                     lock (_sync)
@@ -147,6 +167,15 @@ namespace MotorPanel.MotorPanel.Services
                     }
 
                     DataUpdated?.Invoke(this, snapshot);
+
+                    bool wasConnected = lastConnected;
+                    lastConnected = false;
+
+                    if (wasConnected)
+                    {
+                        ConnectionLost?.Invoke(this, message);
+                    }
+
                     await Task.Delay(250, token);
                 }
             }
@@ -226,7 +255,16 @@ namespace MotorPanel.MotorPanel.Services
 
             var client = new JLinkCommanderClient(_settings);
             byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.Float);
-            await client.WriteScalarAsync(symbol.Address, raw);
+
+            await _ioLock.WaitAsync();
+            try
+            {
+                await _client.WriteScalarAsync(symbol.Address, raw);
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
         }
 
         private async Task WriteUInt8Async(string symbolName, byte value)
@@ -234,10 +272,19 @@ namespace MotorPanel.MotorPanel.Services
             if (!_symbolMap.TryGetSymbol(symbolName, out var symbol))
                 throw new InvalidOperationException($"ELF symbol not found: {symbolName}");
 
-            var client = new JLinkCommanderClient(_settings);
             byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt8);
-            await client.WriteScalarAsync(symbol.Address, raw);
+
+            await _ioLock.WaitAsync();
+            try
+            {
+                await _client.WriteScalarAsync(symbol.Address, raw);
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
         }
+
 
         private async Task WriteUInt32Async(string symbolName, uint value)
         {
@@ -246,7 +293,16 @@ namespace MotorPanel.MotorPanel.Services
 
             var client = new JLinkCommanderClient(_settings);
             byte[] raw = ValueCodec.ParseValue(value.ToString(CultureInfo.InvariantCulture), WatchDataType.UInt32);
-            await client.WriteScalarAsync(symbol.Address, raw);
+
+            await _ioLock.WaitAsync();
+            try
+            {
+                await _client.WriteScalarAsync(symbol.Address, raw);
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
         }
 
         public Task SetEnableAsync(bool on) => WriteUInt8Async("Enable", on ? (byte)1 : (byte)0);

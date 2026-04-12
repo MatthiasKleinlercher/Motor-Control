@@ -44,11 +44,17 @@ namespace MotorPanel
         private Stopwatch? stopwatch;
         private double _chartWindowSeconds = 10.0;
 
+        private readonly DispatcherTimer _uiTimer = new();
+        private MotorDataSnapshot? _latestUiData;
+
         private uint? _lastSystemState;
         private uint? _lastFocType;
         private uint? _lastFocControllerType;
 
-        private MotorDataService? _dataService;
+        private readonly SemaphoreSlim _pollSemaphore = new(1, 1);
+        private JLinkCommanderClient? _client;
+        private volatile bool _isClosing;
+        private CancellationTokenSource? _reconnectCts;
 
         public MotorPanelFOC() : this(new JLinkCommanderSettings(), string.Empty)
         {
@@ -57,6 +63,12 @@ namespace MotorPanel
         public MotorPanelFOC(JLinkCommanderSettings settings, string elfPath)
         {
             InitializeComponent();
+
+            _jlinkSettings = settings;
+            _elfPath = elfPath;
+
+            _uiTimer.Interval = TimeSpan.FromMilliseconds(40);
+            _uiTimer.Tick += UiTimer_Tick;
 
             this.Closing += Window_Closing;
         }
@@ -96,6 +108,7 @@ namespace MotorPanel
             await StartupSelfTest();
 
             stopwatch = Stopwatch.StartNew();
+            _uiTimer.Start();
 
             IdSeries.ItemsSource = idData;
             IdSeries.XBindingPath = "X";
@@ -133,145 +146,30 @@ namespace MotorPanel
             }
         }
 
-        private async void Window_Closing(object sender, CancelEventArgs e)
+        // Window_Closing: war problematisch — jetzt mit Timeout und reconnect-Abbruch
+        private void Window_Closing(object? sender, CancelEventArgs e)
         {
-            if (_dataService != null)
+            _isClosing = true;
+
+            // Stop polling immediately
+            try { _pollTimer.Stop(); } catch { }
+
+            // Cancel any reconnect attempts
+            try { _reconnectCts?.Cancel(); } catch { }
+
+            // Wait briefly for an in-flight poll to finish (avoid indefinite hang)
+            bool acquired = false;
+            try
             {
-                await _dataService.StopAsync();
-                _dataService.Dispose();
+                acquired = _pollSemaphore.Wait(3000); // 3s timeout
             }
-        }
+            catch { /* ignore */ }
 
-        private void DataService_DataUpdated(object? sender, MotorDataSnapshot data)
-        {
-            Dispatcher.Invoke(() =>
+            // If we got the semaphore, release it to restore normal semantics.
+            if (acquired)
             {
-                if (!data.IsConnected)
-                {
-                    ShowConnectionOverlay(data.StatusMessage ?? "Keine Verbindung");
-                    return;
-                }
-
-                HideConnectionOverlay();
-
-                double t = stopwatch?.Elapsed.TotalSeconds ?? 0.0;
-
-                NeedleSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
-                NeedleSpeed.Value = data.We;
-
-                PointerSpeed.BeginAnimation(CircularPointer.ValueProperty, null);
-                PointerSpeed.Value = data.WeRef;
-
-                NeedleTorque.BeginAnimation(CircularPointer.ValueProperty, null);
-                NeedleTorque.Value = data.Iq;
-
-                PointerTorque.BeginAnimation(CircularPointer.ValueProperty, null);
-                PointerTorque.Value = data.IqRef;
-
-                NeedleIBus.BeginAnimation(CircularPointer.ValueProperty, null);
-                NeedleIBus.Value = data.IBus;
-
-                NeedleVBus.BeginAnimation(CircularPointer.ValueProperty, null);
-                NeedleVBus.Value = data.VBus;
-
-                PointerPCBTemp.Value = data.PcbTemp;
-                BarPCBTemp.Value = data.PcbTemp;
-
-                PointerWindingTemp.Value = data.BldcTemp;
-                BarWindingTemp.Value = data.BldcTemp;
-
-                AddChartPoint(idData, t, data.Id);
-                AddChartPoint(iqData, t, data.Iq);
-                AddChartPoint(vdData, t, data.Vd);
-                AddChartPoint(vqData, t, data.Vq);
-
-                UpdateChartTimeAxis(t);
-
-                ApplySystemState(data.SystemState);
-                ApplyFocType(data.FocType);
-                ApplyFocControllerType(data.FocControllerType);
-
-                CurrentChart.InvalidateVisual();
-                VoltageChart.InvalidateVisual();
-            });
-        }
-
-        private void DataService_ConnectionLost(object? sender, string message)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                ShowConnectionOverlay(message);
-            });
-        }
-
-        private void DataService_ConnectionRestored(object? sender, EventArgs e)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                HideConnectionOverlay();
-            });
-        }
-        
-
-        private async Task StartupSelfTest()
-        {
-            LedError.Fill = Brushes.Red;
-            LedWarning.Fill = Brushes.Orange;
-            LedEnabled.Fill = Brushes.Green;
-            LedConnected.Fill = Brushes.Green;
-
-            Ellipse[] leds = { LedError, LedWarning, LedEnabled, LedConnected };
-            for (int i = 0; i < 3; i++)
-            {
-                foreach (var led in leds) led.Visibility = Visibility.Visible;
-                await Task.Delay(200);
-                foreach (var led in leds) led.Visibility = Visibility.Hidden;
-                await Task.Delay(200);
+                try { _pollSemaphore.Release(); } catch { /* ignore */ }
             }
-
-            LedError.Visibility = Visibility.Visible;
-            LedWarning.Visibility = Visibility.Visible;
-            LedEnabled.Visibility = Visibility.Visible;
-            LedConnected.Visibility = Visibility.Visible;
-
-            LedError.Fill = Brushes.WhiteSmoke;
-            LedWarning.Fill = Brushes.WhiteSmoke;
-            LedEnabled.Fill = Brushes.WhiteSmoke;
-            LedConnected.Fill = Brushes.WhiteSmoke;
-
-            AnimatePointer(NeedleSpeed, 2000);
-            AnimatePointer(PointerSpeed, 2000);
-            AnimatePointer(NeedleTorque, 2.5);
-            AnimatePointer(PointerTorque, 2.5);
-            AnimatePointer(NeedleIBus, 40);
-            AnimatePointer(NeedleVBus, 50);
-
-            await Task.Delay(500);
-
-            await Task.WhenAll(
-                AnimateLinearPointer(PointerPCBTemp, 80),
-                AnimateLinearPointer(BarPCBTemp, 80),
-                AnimateLinearPointer(PointerWindingTemp, 80),
-                AnimateLinearPointer(BarWindingTemp, 80)
-            );
-
-            await Task.Delay(500);
-
-            AnimatePointer(NeedleSpeed, 0);
-            AnimatePointer(PointerSpeed, 0);
-            AnimatePointer(NeedleTorque, 0);
-            AnimatePointer(PointerTorque, 0);
-            AnimatePointer(NeedleIBus, 0);
-            AnimatePointer(NeedleVBus, 0);
-
-            await Task.WhenAll(
-                AnimateLinearPointer(PointerPCBTemp, 0),
-                AnimateLinearPointer(BarPCBTemp, 0),
-                AnimateLinearPointer(PointerWindingTemp, 0),
-                AnimateLinearPointer(BarWindingTemp, 0)
-            );
-
-            LogEvent("startup self-test done");
         }
 
         private async void MenuItemSelfTest_Click(object sender, RoutedEventArgs e)
@@ -706,13 +604,37 @@ namespace MotorPanel
             MessageBox.Show("Controls now read and write directly through ELF symbol addresses via J-Link.", "help", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        private async void BackToSetupWindow_Click(object sender, RoutedEventArgs e)
-        {
-            await SwitchEnableMotorOffAsync();
+        // BackToSetupWindow_Click: sicherstellen, dass reconnect abgebrochen und Polls beendet sind
+private async void BackToSetupWindow_Click(object sender, RoutedEventArgs e)
+{
+    // cancel reconnect attempts and stop polling
+    _reconnectCts?.Cancel();
+    _pollTimer.Stop();
 
-            var setupWindow = new SetupWindow();
-            setupWindow.Show();
-            Close();
+    // Wait for an in-flight poll to finish, but with timeout so UI doesn't hang
+    CancellationTokenSource cts = new();
+    try
+    {
+        var waitTask = _pollSemaphore.WaitAsync(cts.Token);
+        if (!waitTask.Wait(TimeSpan.FromSeconds(3)))
+        {
+            // timeout, still attempt graceful write but avoid blocking forever
         }
+    }
+    catch { }
+
+    try
+    {
+        await SwitchEnableMotorOffAsync();
+    }
+    finally
+    {
+        try { _pollSemaphore.Release(); } catch { /* ignore */ }
+    }
+
+    var setupWindow = new SetupWindow();
+    setupWindow.Show();
+    Close();
+}
     }
 }

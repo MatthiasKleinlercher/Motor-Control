@@ -1,11 +1,420 @@
 {
   "version": 3,
   "targets": {
-    "net10.0-windows7.0": {}
+    "net10.0-windows7.0": {
+      "Syncfusion.Gauge.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47"
+        },
+        "compile": {
+          "lib/net462/Syncfusion.Gauge.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net462/Syncfusion.Gauge.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.Licensing/33.1.47": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Syncfusion.Licensing.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/Syncfusion.Licensing.dll": {}
+        }
+      },
+      "Syncfusion.Linq.Base/33.1.47": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0-windows7.0/Syncfusion.Linq.Base.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/Syncfusion.Linq.Base.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.Olap.Base/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Linq.Base": "33.1.47"
+        },
+        "compile": {
+          "lib/net462/Syncfusion.Olap.Base.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net462/Syncfusion.Olap.Base.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.OlapGauge.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Gauge.WPF": "33.1.47",
+          "Syncfusion.Licensing": "33.1.47",
+          "Syncfusion.Olap.Base": "33.1.47",
+          "Syncfusion.OlapShared.WPF": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47"
+        },
+        "compile": {
+          "lib/net462/Syncfusion.OlapGauge.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net462/Syncfusion.OlapGauge.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.OlapShared.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Olap.Base": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47",
+          "Syncfusion.Tools.WPF": "33.1.47"
+        },
+        "compile": {
+          "lib/net462/Syncfusion.OlapShared.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net462/Syncfusion.OlapShared.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.SfChart.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/Syncfusion.SfChart.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/Syncfusion.SfChart.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.SfGauge.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/Syncfusion.SfGauge.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/Syncfusion.SfGauge.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.Shared.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/Syncfusion.Shared.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/Syncfusion.Shared.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Syncfusion.Tools.WPF/33.1.47": {
+        "type": "package",
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/Syncfusion.Tools.WPF.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/Syncfusion.Tools.WPF.dll": {
+            "related": ".xml"
+          }
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "Syncfusion.Gauge.WPF/33.1.47": {
+      "sha512": "5gFqmYrAeriwGm3X4SVyCXCr/QesIfDOXoJiPVAhwm9wxedGDYiIES0TAv7FoTZvMuaAl6V5AHisjjLRzyYHjw==",
+      "type": "package",
+      "path": "syncfusion.gauge.wpf/33.1.47",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "lib/net462/Design/Syncfusion.Design.Wpf.dll",
+        "lib/net462/Design/Syncfusion.Gauge.WPF.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.Gauge.WPF.VisualStudio.Design.dll",
+        "lib/net462/Syncfusion.Gauge.WPF.dll",
+        "lib/net462/Syncfusion.Gauge.WPF.xml",
+        "syncfusion.gauge.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.gauge.wpf.nuspec",
+        "syncfusion_logo.png"
+      ]
+    },
+    "Syncfusion.Licensing/33.1.47": {
+      "sha512": "nI9j0NiVgZW92MI+jSas56UCzKWAN/CL21hcplThzE8o60wnY32ML70zlAF29BEPD5k5pgFE2GTQgeCg8MOlyA==",
+      "type": "package",
+      "path": "syncfusion.licensing/33.1.47",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0/Syncfusion.Licensing.dll",
+        "lib/net462/Syncfusion.Licensing.dll",
+        "lib/net8.0/Syncfusion.Licensing.dll",
+        "lib/net9.0/Syncfusion.Licensing.dll",
+        "lib/netstandard2.0/Syncfusion.Licensing.dll",
+        "lib/uap10.0/Syncfusion.Licensing.dll",
+        "syncfusion.licensing.33.1.47.nupkg.sha512",
+        "syncfusion.licensing.nuspec",
+        "syncfusion_logo.png"
+      ]
+    },
+    "Syncfusion.Linq.Base/33.1.47": {
+      "sha512": "lUgn8CYiBiobzjD3C2KM68VUVlrQLaPK/099JU/kr0OkOfXzNoTqqgtTJKqlT/Iv99UdGRuWSByG5W2n96mS/g==",
+      "type": "package",
+      "path": "syncfusion.linq.base/33.1.47",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "lib/net10.0-windows7.0/Syncfusion.Linq.Base.dll",
+        "lib/net10.0-windows7.0/Syncfusion.Linq.Base.xml",
+        "lib/net462/Syncfusion.Linq.Base.dll",
+        "lib/net462/Syncfusion.Linq.Base.xml",
+        "lib/net8.0-windows7.0/Syncfusion.Linq.Base.dll",
+        "lib/net8.0-windows7.0/Syncfusion.Linq.Base.xml",
+        "lib/net9.0-windows7.0/Syncfusion.Linq.Base.dll",
+        "lib/net9.0-windows7.0/Syncfusion.Linq.Base.xml",
+        "syncfusion.linq.base.33.1.47.nupkg.sha512",
+        "syncfusion.linq.base.nuspec",
+        "syncfusion_logo.png"
+      ]
+    },
+    "Syncfusion.Olap.Base/33.1.47": {
+      "sha512": "G42pBS234hTiT8kXL3JSSGbuSgncpDhQuvreBN3vYQvmAgdH+4qWjkiS5eutNJ8Etiv9QCv3pPk7XQOneQty9Q==",
+      "type": "package",
+      "path": "syncfusion.olap.base/33.1.47",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "lib/net462/Syncfusion.Olap.Base.dll",
+        "lib/net462/Syncfusion.Olap.Base.xml",
+        "syncfusion.olap.base.33.1.47.nupkg.sha512",
+        "syncfusion.olap.base.nuspec",
+        "syncfusion_logo.png"
+      ]
+    },
+    "Syncfusion.OlapGauge.WPF/33.1.47": {
+      "sha512": "vlHmk9wdtk/37M0gs0uPxBkAJcq/LD5FypE0BRIQvt9ROXg7Ru6Avc40Qe+AEUOZOAu7sP9NvXzqjRi4uJrCmw==",
+      "type": "package",
+      "path": "syncfusion.olapgauge.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net462/Design/Syncfusion.OlapGauge.WPF.DesignTools.dll",
+        "lib/net462/Design/Syncfusion.OlapGauge.WPF.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.OlapGauge.WPF.VisualStudio.Design.dll",
+        "lib/net462/Design/Syncfusion.OlapGauge.WPF.dll.Design.dll",
+        "lib/net462/Syncfusion.OlapGauge.WPF.dll",
+        "lib/net462/Syncfusion.OlapGauge.WPF.xml",
+        "syncfusion.olapgauge.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.olapgauge.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Syncfusion.OlapShared.WPF/33.1.47": {
+      "sha512": "esH21Xv3272MgIRmhaLynI/38EuQG8S031F9BUyeRhkCODoUDOMnwHRmMnwFXJQ2C91oQwAv6Ua794EwNOOxCA==",
+      "type": "package",
+      "path": "syncfusion.olapshared.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net462/Design/Syncfusion.OlapShared.WPF.VisualStudio.Design.dll",
+        "lib/net462/Design/Syncfusion.OlapShared.WPF.dll.Design.dll",
+        "lib/net462/Syncfusion.OlapShared.WPF.dll",
+        "lib/net462/Syncfusion.OlapShared.WPF.xml",
+        "syncfusion.olapshared.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.olapshared.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Syncfusion.SfChart.WPF/33.1.47": {
+      "sha512": "sweNg5u2UEw/KrAzMSU7mdSq++wg0ONlIe2OTlNNGVy8nd9OG8QvO+lwsVqb2Hu5rzok8LXGbyiYuQb0ii6vKQ==",
+      "type": "package",
+      "path": "syncfusion.sfchart.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0-windows7.0/Design/Syncfusion.SfChart.WPF.DesignTools.dll",
+        "lib/net10.0-windows7.0/Syncfusion.SfChart.WPF.dll",
+        "lib/net10.0-windows7.0/Syncfusion.SfChart.WPF.xml",
+        "lib/net462/Design/Syncfusion.Design.Wpf.dll",
+        "lib/net462/Design/Syncfusion.SfChart.WPF.DesignTools.dll",
+        "lib/net462/Design/Syncfusion.SfChart.WPF.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.SfChart.WPF.VisualStudio.Design.dll",
+        "lib/net462/Syncfusion.SfChart.WPF.dll",
+        "lib/net462/Syncfusion.SfChart.WPF.xml",
+        "lib/net8.0-windows7.0/Design/Syncfusion.SfChart.WPF.DesignTools.dll",
+        "lib/net8.0-windows7.0/Syncfusion.SfChart.WPF.dll",
+        "lib/net8.0-windows7.0/Syncfusion.SfChart.WPF.xml",
+        "lib/net9.0-windows7.0/Design/Syncfusion.SfChart.WPF.DesignTools.dll",
+        "lib/net9.0-windows7.0/Syncfusion.SfChart.WPF.dll",
+        "lib/net9.0-windows7.0/Syncfusion.SfChart.WPF.xml",
+        "syncfusion.sfchart.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.sfchart.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Syncfusion.SfGauge.WPF/33.1.47": {
+      "sha512": "XyBlKNywsGSMYcISGcbhZVeDcIGglqzVrlrWPlXjksNkKroa+qYcM+dfbT0zuds49ZOImhbi+QE9NvSMBqOiDA==",
+      "type": "package",
+      "path": "syncfusion.sfgauge.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0-windows7.0/Design/Syncfusion.SfGauge.WPF.DesignTools.dll",
+        "lib/net10.0-windows7.0/Syncfusion.SfGauge.WPF.dll",
+        "lib/net10.0-windows7.0/Syncfusion.SfGauge.WPF.xml",
+        "lib/net462/Design/Syncfusion.Design.Wpf.dll",
+        "lib/net462/Design/Syncfusion.SfGauge.WPF.DesignTools.dll",
+        "lib/net462/Design/Syncfusion.SfGauge.WPF.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.SfGauge.WPF.VisualStudio.Design.dll",
+        "lib/net462/Syncfusion.SfGauge.WPF.dll",
+        "lib/net462/Syncfusion.SfGauge.WPF.xml",
+        "lib/net8.0-windows7.0/Design/Syncfusion.SfGauge.WPF.DesignTools.dll",
+        "lib/net8.0-windows7.0/Syncfusion.SfGauge.WPF.dll",
+        "lib/net8.0-windows7.0/Syncfusion.SfGauge.WPF.xml",
+        "lib/net9.0-windows7.0/Design/Syncfusion.SfGauge.WPF.DesignTools.dll",
+        "lib/net9.0-windows7.0/Syncfusion.SfGauge.WPF.dll",
+        "lib/net9.0-windows7.0/Syncfusion.SfGauge.WPF.xml",
+        "syncfusion.sfgauge.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.sfgauge.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Syncfusion.Shared.WPF/33.1.47": {
+      "sha512": "ayhXjqdBj3s3gmxqI9N5tglwaE9ilXwk7qxIF6TDvVFCw5DXzrf9nqSJrzproxLpRXWPwWtL/OKSQcQGaeZdBw==",
+      "type": "package",
+      "path": "syncfusion.shared.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0-windows7.0/Design/Syncfusion.Shared.WPF.DesignTools.dll",
+        "lib/net10.0-windows7.0/Syncfusion.Shared.WPF.dll",
+        "lib/net10.0-windows7.0/Syncfusion.Shared.WPF.xml",
+        "lib/net462/Design/Syncfusion.Design.Wpf.dll",
+        "lib/net462/Design/Syncfusion.Shared.WPF.DesignTools.dll",
+        "lib/net462/Design/Syncfusion.Shared.Wpf.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.Shared.Wpf.VisualStudio.Design.dll",
+        "lib/net462/Design/Syncfusion.Shared.Wpf.dll.Design.dll",
+        "lib/net462/Syncfusion.Shared.WPF.dll",
+        "lib/net462/Syncfusion.Shared.WPF.xml",
+        "lib/net8.0-windows7.0/Design/Syncfusion.Shared.WPF.DesignTools.dll",
+        "lib/net8.0-windows7.0/Syncfusion.Shared.WPF.dll",
+        "lib/net8.0-windows7.0/Syncfusion.Shared.WPF.xml",
+        "lib/net9.0-windows7.0/Design/Syncfusion.Shared.WPF.DesignTools.dll",
+        "lib/net9.0-windows7.0/Syncfusion.Shared.WPF.dll",
+        "lib/net9.0-windows7.0/Syncfusion.Shared.WPF.xml",
+        "syncfusion.shared.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.shared.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Syncfusion.Tools.WPF/33.1.47": {
+      "sha512": "rHfTkAGnQMgvuGAyrbqb2NMZaoN5jZMzzuETGg/jUnBysITdL2WVI9bTRB/enSGMbAm6zsgQpKY8wGfbXEchfg==",
+      "type": "package",
+      "path": "syncfusion.tools.wpf/33.1.47",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "README.md",
+        "lib/net10.0-windows7.0/Design/Syncfusion.Tools.WPF.DesignTools.dll",
+        "lib/net10.0-windows7.0/Syncfusion.Tools.WPF.dll",
+        "lib/net10.0-windows7.0/Syncfusion.Tools.WPF.xml",
+        "lib/net462/Design/Syncfusion.Design.Wpf.dll",
+        "lib/net462/Design/Syncfusion.Tools.WPF.DesignTools.dll",
+        "lib/net462/Design/Syncfusion.Tools.Wpf.Expression.Design.dll",
+        "lib/net462/Design/Syncfusion.Tools.Wpf.VisualStudio.Design.dll",
+        "lib/net462/Design/Syncfusion.Tools.Wpf.dll.Design.dll",
+        "lib/net462/Syncfusion.Tools.WPF.dll",
+        "lib/net462/Syncfusion.Tools.WPF.xml",
+        "lib/net8.0-windows7.0/Design/Syncfusion.Tools.WPF.DesignTools.dll",
+        "lib/net8.0-windows7.0/Syncfusion.Tools.WPF.dll",
+        "lib/net8.0-windows7.0/Syncfusion.Tools.WPF.xml",
+        "lib/net9.0-windows7.0/Design/Syncfusion.Tools.WPF.DesignTools.dll",
+        "lib/net9.0-windows7.0/Syncfusion.Tools.WPF.dll",
+        "lib/net9.0-windows7.0/Syncfusion.Tools.WPF.xml",
+        "syncfusion.tools.wpf.33.1.47.nupkg.sha512",
+        "syncfusion.tools.wpf.nuspec",
+        "syncfusion_logo.png",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0-windows7.0": []
+    "net10.0-windows7.0": [
+      "Syncfusion.Licensing >= 33.1.47",
+      "Syncfusion.OlapGauge.WPF >= 33.1.47",
+      "Syncfusion.SfChart.WPF >= 33.1.47",
+      "Syncfusion.SfGauge.WPF >= 33.1.47",
+      "Syncfusion.Shared.WPF >= 33.1.47"
+    ]
   },
   "packageFolders": {
     "C:\\Users\\Matthias\\.nuget\\packages\\": {},
@@ -56,6 +465,28 @@
     "frameworks": {
       "net10.0-windows7.0": {
         "targetAlias": "net10.0-windows",
+        "dependencies": {
+          "Syncfusion.Licensing": {
+            "target": "Package",
+            "version": "[33.1.47, )"
+          },
+          "Syncfusion.OlapGauge.WPF": {
+            "target": "Package",
+            "version": "[33.1.47, )"
+          },
+          "Syncfusion.SfChart.WPF": {
+            "target": "Package",
+            "version": "[33.1.47, )"
+          },
+          "Syncfusion.SfGauge.WPF": {
+            "target": "Package",
+            "version": "[33.1.47, )"
+          },
+          "Syncfusion.Shared.WPF": {
+            "target": "Package",
+            "version": "[33.1.47, )"
+          }
+        },
         "imports": [
           "net461",
           "net462",
@@ -368,5 +799,47 @@
         }
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'Syncfusion.Gauge.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
+      "libraryId": "Syncfusion.Gauge.WPF",
+      "targetGraphs": [
+        "net10.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'Syncfusion.Olap.Base 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
+      "libraryId": "Syncfusion.Olap.Base",
+      "targetGraphs": [
+        "net10.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'Syncfusion.OlapGauge.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
+      "libraryId": "Syncfusion.OlapGauge.WPF",
+      "targetGraphs": [
+        "net10.0-windows7.0"
+      ]
+    },
+    {
+      "code": "NU1701",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'Syncfusion.OlapShared.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
+      "libraryId": "Syncfusion.OlapShared.WPF",
+      "targetGraphs": [
+        "net10.0-windows7.0"
+      ]
+    }
+  ]
 }

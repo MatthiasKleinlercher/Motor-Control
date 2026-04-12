@@ -8,4 +8,12 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Syncfusion.Licensing" Version="33.1.47" />
+    <PackageReference Include="Syncfusion.OlapGauge.WPF" Version="33.1.47" />
+    <PackageReference Include="Syncfusion.SfChart.WPF" Version="33.1.47" />
+    <PackageReference Include="Syncfusion.SfGauge.WPF" Version="33.1.47" />
+    <PackageReference Include="Syncfusion.Shared.WPF" Version="33.1.47" />
+  </ItemGroup>
+
 </Project>
