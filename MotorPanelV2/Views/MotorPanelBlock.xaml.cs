@@ -5,15 +5,18 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
-namespace MotorPanelV2
+namespace MotorPanelV2.Views
 {
     /// <summary>
     /// Interaction logic for MotorPanelBlock.xaml
     /// </summary>
     public partial class MotorPanelBlock : Window
     {
+        private double _chartWindowSeconds = 10.0;
+
         private readonly MotorPanelViewModel _vm;
         private readonly DispatcherTimer _uiTimer = new();
 
@@ -43,6 +46,11 @@ namespace MotorPanelV2
             {
                 ShowConnectionOverlay(ex.Message);
             }
+        }
+
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            await InitializeAsync();
         }
 
         private void UiTimer_Tick(object? sender, EventArgs e)
@@ -76,6 +84,31 @@ namespace MotorPanelV2
             {
                 ShowConnectionOverlay(ex.Message);
             }
+        }
+
+        private void txtbTargetSpeed_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtbTargetSpeed.Text))
+                return;
+
+            if (double.TryParse(txtbTargetSpeed.Text, out double speed))
+                PointerSpeed.Value = speed;
+        }
+
+        private void sldChartWindowBlock_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            _chartWindowSeconds = Math.Round(e.NewValue, 2);
+
+            if (TxtChartWindowValueBlock != null)
+                TxtChartWindowValueBlock.Text = $"{_chartWindowSeconds:F2} s";
+        }
+
+        private void info_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Block commutation panel using J-Link + ELF communication.",
+                            "Info",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
         }
 
         private async void SwitchStartStop_Click(object sender, RoutedEventArgs e) =>

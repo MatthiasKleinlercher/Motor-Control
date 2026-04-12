@@ -1,4 +1,4 @@
-﻿<Window x:Class="MotorPanelV2.OscilloscopeWindow"
+﻿<Window x:Class="MotorPanelV2.Views.OscilloscopeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Oscilloscope"
@@ -21,20 +21,20 @@
 
         <GroupBox Header="Calculated values" Grid.Row="2" Margin="5">
             <StackPanel Margin="10">
-                <TextBlock Text="{Binding Snapshot.PhaseA.ActivePower, StringFormat=Phase A P = {0:F2} W}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseA.ReactivePower, StringFormat=Phase A Q = {0:F2} var}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseA.ApparentPower, StringFormat=Phase A S = {0:F2} VA}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseA.DistortionReactivePower, StringFormat=Phase A D = {0:F2} var}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseA.ActivePower, StringFormat={}{0:F2} W}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseA.ReactivePower, StringFormat={}{0:F2} var}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseA.ApparentPower, StringFormat={}{0:F2} VA}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseA.DistortionReactivePower, StringFormat={}{0:F2} var}"/>
 
-                <TextBlock Margin="0,8,0,0" Text="{Binding Snapshot.PhaseB.ActivePower, StringFormat=Phase B P = {0:F2} W}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseB.ReactivePower, StringFormat=Phase B Q = {0:F2} var}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseB.ApparentPower, StringFormat=Phase B S = {0:F2} VA}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseB.DistortionReactivePower, StringFormat=Phase B D = {0:F2} var}"/>
+                <TextBlock Margin="0,8,0,0" Text="{Binding Snapshot.PhaseB.ActivePower, StringFormat={}{0:F2} W}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseB.ReactivePower, StringFormat={}{0:F2} var}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseB.ApparentPower, StringFormat={}{0:F2} VA}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseB.DistortionReactivePower, StringFormat={}{0:F2} var}"/>
 
-                <TextBlock Margin="0,8,0,0" Text="{Binding Snapshot.PhaseC.ActivePower, StringFormat=Phase C P = {0:F2} W}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseC.ReactivePower, StringFormat=Phase C Q = {0:F2} var}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseC.ApparentPower, StringFormat=Phase C S = {0:F2} VA}"/>
-                <TextBlock Text="{Binding Snapshot.PhaseC.DistortionReactivePower, StringFormat=Phase C D = {0:F2} var}"/>
+                <TextBlock Margin="0,8,0,0" Text="{Binding Snapshot.PhaseC.ActivePower, StringFormat={}{0:F2} W}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseC.ReactivePower, StringFormat={}{0:F2} var}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseC.ApparentPower, StringFormat={}{0:F2} VA}"/>
+                <TextBlock Text="{Binding Snapshot.PhaseC.DistortionReactivePower, StringFormat={}{0:F2} var}"/>
             </StackPanel>
         </GroupBox>
     </Grid>

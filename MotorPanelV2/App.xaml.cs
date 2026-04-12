@@ -12,7 +12,8 @@ namespace MotorPanel
     {
         public App()
         {
-            SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1JHaF5cWWdCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdlWXxccXVWQ2RfVUV+WkZWYEo=");
+            //SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1JHaF5cWWdCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdlWXxccXVWQ2RfVUV+WkZWYEo=");
+            SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1JHaF5cWWdCe0x3R3xbf1x2ZF1MZFxbQH5PMyBoS35RcEVnWH1eeHBdQ2RUU01wVEFe");
         }
 
         protected override void OnStartup(StartupEventArgs e)

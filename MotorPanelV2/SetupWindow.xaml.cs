@@ -1,9 +1,9 @@
-﻿using Com_ELF.Services;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using MotorPanelV2.Services;
 using System;
 using System.IO;
 using System.Windows;
+using MotorPanelV2.Views;
 
 namespace MotorPanelV2
 {
@@ -16,8 +16,8 @@ namespace MotorPanelV2
         {
             InitializeComponent();
 
-            TbElfPath.Text = @"C:\Path\to\firmware.elf";
-            TbJLinkPath.Text = @"C:\Program Files\SEGGER\JLink\JLink.exe";
+            TbElfPath.Text = @"C:\Users\Matthias\Desktop\4AHET\Dipl\AA_Final_Motorcontrol_Solution\Motorcoontrol_V4\build\last_config\mtb-example-ce240786-empty-app.elf";
+            TbJLinkPath.Text = @"C:\Program Files\SEGGER\JLink_V880\JLink.exe";
             TbDevice.Text = "PSC3XXF_TM";
             TbSpeed.Text = "4000";
         }

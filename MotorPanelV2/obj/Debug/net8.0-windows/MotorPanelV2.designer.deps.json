@@ -1,0 +1,83 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Syncfusion.Licensing/33.1.47": {
+        "runtime": {
+          "lib/net8.0/Syncfusion.Licensing.dll": {
+            "assemblyVersion": "33.1.47.0",
+            "fileVersion": "33.1.47.0"
+          }
+        }
+      },
+      "Syncfusion.SfChart.WPF/33.1.47": {
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47"
+        },
+        "runtime": {
+          "lib/net8.0-windows7.0/Syncfusion.SfChart.WPF.dll": {
+            "assemblyVersion": "33.1.47.0",
+            "fileVersion": "33.1.47.0"
+          }
+        }
+      },
+      "Syncfusion.SfGauge.WPF/33.1.47": {
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47",
+          "Syncfusion.Shared.WPF": "33.1.47"
+        },
+        "runtime": {
+          "lib/net8.0-windows7.0/Syncfusion.SfGauge.WPF.dll": {
+            "assemblyVersion": "33.1.47.0",
+            "fileVersion": "33.1.47.0"
+          }
+        }
+      },
+      "Syncfusion.Shared.WPF/33.1.47": {
+        "dependencies": {
+          "Syncfusion.Licensing": "33.1.47"
+        },
+        "runtime": {
+          "lib/net8.0-windows7.0/Syncfusion.Shared.WPF.dll": {
+            "assemblyVersion": "33.1.47.0",
+            "fileVersion": "33.1.47.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Syncfusion.Licensing/33.1.47": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-nI9j0NiVgZW92MI+jSas56UCzKWAN/CL21hcplThzE8o60wnY32ML70zlAF29BEPD5k5pgFE2GTQgeCg8MOlyA==",
+      "path": "syncfusion.licensing/33.1.47",
+      "hashPath": "syncfusion.licensing.33.1.47.nupkg.sha512"
+    },
+    "Syncfusion.SfChart.WPF/33.1.47": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-sweNg5u2UEw/KrAzMSU7mdSq++wg0ONlIe2OTlNNGVy8nd9OG8QvO+lwsVqb2Hu5rzok8LXGbyiYuQb0ii6vKQ==",
+      "path": "syncfusion.sfchart.wpf/33.1.47",
+      "hashPath": "syncfusion.sfchart.wpf.33.1.47.nupkg.sha512"
+    },
+    "Syncfusion.SfGauge.WPF/33.1.47": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-XyBlKNywsGSMYcISGcbhZVeDcIGglqzVrlrWPlXjksNkKroa+qYcM+dfbT0zuds49ZOImhbi+QE9NvSMBqOiDA==",
+      "path": "syncfusion.sfgauge.wpf/33.1.47",
+      "hashPath": "syncfusion.sfgauge.wpf.33.1.47.nupkg.sha512"
+    },
+    "Syncfusion.Shared.WPF/33.1.47": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ayhXjqdBj3s3gmxqI9N5tglwaE9ilXwk7qxIF6TDvVFCw5DXzrf9nqSJrzproxLpRXWPwWtL/OKSQcQGaeZdBw==",
+      "path": "syncfusion.shared.wpf/33.1.47",
+      "hashPath": "syncfusion.shared.wpf.33.1.47.nupkg.sha512"
+    }
+  }
+}

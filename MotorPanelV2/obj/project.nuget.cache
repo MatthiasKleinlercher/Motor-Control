@@ -1,68 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "Wm+IWZA6KsU=",
+  "dgSpecHash": "yVxOb0gO9+I=",
   "success": true,
   "projectFilePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.gauge.wpf\\33.1.47\\syncfusion.gauge.wpf.33.1.47.nupkg.sha512",
     "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.licensing\\33.1.47\\syncfusion.licensing.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.linq.base\\33.1.47\\syncfusion.linq.base.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.olap.base\\33.1.47\\syncfusion.olap.base.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.olapgauge.wpf\\33.1.47\\syncfusion.olapgauge.wpf.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.olapshared.wpf\\33.1.47\\syncfusion.olapshared.wpf.33.1.47.nupkg.sha512",
     "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.sfchart.wpf\\33.1.47\\syncfusion.sfchart.wpf.33.1.47.nupkg.sha512",
     "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.sfgauge.wpf\\33.1.47\\syncfusion.sfgauge.wpf.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.shared.wpf\\33.1.47\\syncfusion.shared.wpf.33.1.47.nupkg.sha512",
-    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.tools.wpf\\33.1.47\\syncfusion.tools.wpf.33.1.47.nupkg.sha512"
+    "C:\\Users\\Matthias\\.nuget\\packages\\syncfusion.shared.wpf\\33.1.47\\syncfusion.shared.wpf.33.1.47.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "message": "Package 'Syncfusion.Gauge.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
-      "projectPath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "libraryId": "Syncfusion.Gauge.WPF",
-      "targetGraphs": [
-        "net10.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "message": "Package 'Syncfusion.Olap.Base 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
-      "projectPath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "libraryId": "Syncfusion.Olap.Base",
-      "targetGraphs": [
-        "net10.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "message": "Package 'Syncfusion.OlapGauge.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
-      "projectPath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "libraryId": "Syncfusion.OlapGauge.WPF",
-      "targetGraphs": [
-        "net10.0-windows7.0"
-      ]
-    },
-    {
-      "code": "NU1701",
-      "level": "Warning",
-      "message": "Package 'Syncfusion.OlapShared.WPF 33.1.47' was restored using '.NETFramework,Version=v4.6.1, .NETFramework,Version=v4.6.2, .NETFramework,Version=v4.7, .NETFramework,Version=v4.7.1, .NETFramework,Version=v4.7.2, .NETFramework,Version=v4.8, .NETFramework,Version=v4.8.1' instead of the project target framework 'net10.0-windows7.0'. This package may not be fully compatible with your project.",
-      "projectPath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-      "libraryId": "Syncfusion.OlapShared.WPF",
-      "targetGraphs": [
-        "net10.0-windows7.0"
-      ]
-    }
-  ]
+  "logs": []
 }

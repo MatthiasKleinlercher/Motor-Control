@@ -84,7 +84,7 @@ namespace MotorPanelV2 {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/MotorPanelV2;V1.0.0.0;component/setupwindow.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/MotorPanelV2;component/setupwindow.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\SetupWindow.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

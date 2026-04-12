@@ -8,13 +8,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 
-namespace MotorPanelV2
+namespace MotorPanelV2.Views
 {
     /// <summary>
     /// Interaction logic for MotorPanelFOC.xaml
     /// </summary>
     public partial class MotorPanelFOC : Window
     {
+        private double _chartWindowSeconds = 10.0;
+
         private readonly MotorPanelViewModel _vm;
         private readonly DispatcherTimer _uiTimer = new();
         private readonly System.Diagnostics.Stopwatch _sw = new();
@@ -46,6 +48,11 @@ namespace MotorPanelV2
             {
                 ShowConnectionOverlay(ex.Message);
             }
+        }
+
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            await InitializeAsync();
         }
 
         private void UiTimer_Tick(object? sender, EventArgs e)
@@ -85,6 +92,41 @@ namespace MotorPanelV2
                 ShowConnectionOverlay(ex.Message);
             }
         }
+
+        private void txtbTargetSpeed_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtbTargetSpeed.Text))
+                return;
+
+            if (double.TryParse(txtbTargetSpeed.Text, out double speed))
+                PointerSpeed.Value = speed;
+        }
+
+        private void txtbTargetIq_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtbTargetIq.Text))
+                return;
+
+            if (double.TryParse(txtbTargetIq.Text, out double iq))
+                PointerTorque.Value = iq;
+        }
+
+        private void sldChartWindow_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            _chartWindowSeconds = Math.Round(e.NewValue, 2);
+
+            if (TxtChartWindowValue != null)
+                TxtChartWindowValue.Text = $"{_chartWindowSeconds:F2} s";
+        }
+
+        private void help_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Controls read and write directly through J-Link and ELF symbols.",
+                            "Help",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+        }
+
 
         private async void SwitchStartStop_Click(object sender, RoutedEventArgs e) =>
             await _vm.SetStartAsync(SwitchStartStop.IsChecked == true);
