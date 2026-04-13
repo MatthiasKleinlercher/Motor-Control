@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
-        xmlns:local="clr-namespace:MotorPanel"
+        xmlns:local="clr-namespace:MotorPanelV2.Views"
         xmlns:gauge="clr-namespace:Syncfusion.UI.Xaml.Gauges;assembly=Syncfusion.SfGauge.Wpf"
         xmlns:chart="clr-namespace:Syncfusion.UI.Xaml.Charts;assembly=Syncfusion.SfChart.WPF"
         mc:Ignorable="d"
@@ -699,7 +699,7 @@
             <Border x:Name="ConnectionOverlay"
                     Background="#CC111111"
                     Visibility="Visible"
-                    Panel.ZIndex="999">
+                    Panel.ZIndex="999" Margin="0,0,0,114" Grid.RowSpan="3">
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Width="320">

@@ -178,3 +178,5 @@
 4361	4759	7974305275639958	C:/Users/Matthias/Desktop/4AHET/Dipl/AA_Final_Motorcontrol_Solution/Motorcoontrol_V4/build/Debug/libraries_shared/syspm-callbacks-psc3/source/mtb_syspm_callbacks_scb_uart.o	11f1e2e39cb1bae1
 4263	4786	7974305274693183	C:/Users/Matthias/Desktop/4AHET/Dipl/AA_Final_Motorcontrol_Solution/Motorcoontrol_V4/build/Debug/libraries_shared/retarget-io/source/cy_retarget_io.o	25de142a4568559c
 4786	6576	7974305279893185	build/APP_KIT_PSC3M5_CC1/Debug/mtb-example-ce240786-empty-app.elf	317914a259de261b
+28	1370	7977045907472842	C:/Users/Matthias/Desktop/4AHET/Dipl/AA_Final_Motorcontrol_Solution/Motorcoontrol_V4/build/Debug/local/main.o	e41fcbda07a2fbfa
+1370	2361	7977045920884489	build/APP_KIT_PSC3M5_CC1/Debug/mtb-example-ce240786-empty-app.elf	317914a259de261b

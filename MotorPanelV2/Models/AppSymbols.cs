@@ -31,12 +31,12 @@ namespace MotorPanelV2.Models
         public const string FocType = "foc_type";
         public const string FocControllerType = "foc_controller_type";
 
-        public const string PhaseVoltageA = "U_A";
-        public const string PhaseVoltageB = "U_B";
-        public const string PhaseVoltageC = "U_C";
+        public const string PhaseVoltageA = "Va";
+        public const string PhaseVoltageB = "Vb";
+        public const string PhaseVoltageC = "Vc";
 
-        public const string PhaseCurrentA = "I_A";
-        public const string PhaseCurrentB = "I_B";
-        public const string PhaseCurrentC = "I_C";
+        public const string PhaseCurrentA = "Ia";
+        public const string PhaseCurrentB = "Ib";
+        public const string PhaseCurrentC = "Ic";
     }
 }

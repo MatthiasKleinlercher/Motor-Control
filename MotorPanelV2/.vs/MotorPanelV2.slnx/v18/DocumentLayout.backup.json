@@ -3,92 +3,36 @@
   "WorkspaceRootPath": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\circularbuffer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\circularbuffer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\setupwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:setupwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\setupwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:setupwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelfoc.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelfoc.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelblock.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelblock.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelblock.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelblock.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelfoc.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelfoc.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\oscilloscopewindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\oscilloscopewindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\oscilloscopewindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\oscilloscopewindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\viewmodelbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\viewmodelbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\oscilloscopeviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\oscilloscopeviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\motorpanelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\motorpanelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\watchdatatype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\watchdatatype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\valuecodec.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\valuecodec.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\oscilloscopeanalyzer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\oscilloscopeanalyzer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\appsymbols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\appsymbols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\motorpollingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\motorpollingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelblock.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelblock.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\motorpanelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\motorpanelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\motorgateway.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\motorgateway.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkconnectionexception.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkconnectionexception.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\motorsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\motorsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkcommandersettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkcommandersettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkcommanderclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkcommanderclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\oscilloscopesnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\oscilloscopesnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\elfsymbolreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -103,24 +47,80 @@
       "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\phasemetrics.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\oscilloscopesnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\oscilloscopesnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\watchdatatype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\watchdatatype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\motorsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\motorsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\valuecodec.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\valuecodec.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\circularbuffer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\circularbuffer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\oscilloscopeanalyzer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\oscilloscopeanalyzer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\models\\appsymbols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:models\\appsymbols.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelblock.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelblock.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkcommanderclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkcommanderclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkconnectionexception.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkconnectionexception.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelfoc.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelfoc.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\motorpanelfoc.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\motorpanelfoc.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\viewmodelbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\viewmodelbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\motorpanelv2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
       "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:motorpanelv2.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\setupwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:setupwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\setupwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:setupwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\oscilloscopewindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\oscilloscopewindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\views\\oscilloscopewindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:views\\oscilloscopewindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\viewmodels\\oscilloscopeviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:viewmodels\\oscilloscopeviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|c:\\users\\matthias\\desktop\\4ahet\\dipl\\aa_final_motorcontrol_solution\\motorpanelv2\\services\\jlinkcommandersettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3A80B7B4-0E91-9459-30DB-521B4C0F49DE}|MotorPanelV2.csproj|solutionrelative:services\\jlinkcommandersettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -130,7 +130,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 9,
           "Children": [
             {
               "$type": "Bookmark",
@@ -142,79 +142,213 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "SetupWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml.cs",
-              "RelativeDocumentMoniker": "SetupWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml.cs",
-              "RelativeToolTip": "SetupWindow.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAApAAAAAAAAAA==",
+              "DocumentIndex": 9,
+              "Title": "ElfSymbol.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbol.cs",
+              "RelativeDocumentMoniker": "Services\\ElfSymbol.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbol.cs",
+              "RelativeToolTip": "Services\\ElfSymbol.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-08T10:58:57.225Z"
+              "WhenOpened": "2026-04-12T12:03:16.665Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "App.xaml",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml",
-              "RelativeDocumentMoniker": "App.xaml",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml",
-              "RelativeToolTip": "App.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-04-08T11:04:15.067Z",
+              "DocumentIndex": 8,
+              "Title": "ElfSymbolReader.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbolReader.cs",
+              "RelativeDocumentMoniker": "Services\\ElfSymbolReader.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbolReader.cs",
+              "RelativeToolTip": "Services\\ElfSymbolReader.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAAAgwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T12:03:35.786Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "MotorGateway.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorGateway.cs",
+              "RelativeDocumentMoniker": "Services\\MotorGateway.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorGateway.cs",
+              "RelativeToolTip": "Services\\MotorGateway.cs",
+              "ViewState": "AgIAAGwAAAAAAAAAAAAAAIcAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:03:05.347Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "AssemblyInfo.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\AssemblyInfo.cs",
-              "RelativeDocumentMoniker": "AssemblyInfo.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\AssemblyInfo.cs",
-              "RelativeToolTip": "AssemblyInfo.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Title": "MotorPollingService.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorPollingService.cs",
+              "RelativeDocumentMoniker": "Services\\MotorPollingService.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorPollingService.cs",
+              "RelativeToolTip": "Services\\MotorPollingService.cs",
+              "ViewState": "AgIAAHYAAAAAAAAAAAAcwJoAAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T10:53:04.974Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "App.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml.cs",
-              "RelativeDocumentMoniker": "App.xaml.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml.cs*",
-              "RelativeToolTip": "App.xaml.cs*",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAOAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-08T11:04:18.112Z",
+              "WhenOpened": "2026-04-12T11:06:41.179Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
-              "Title": "SetupWindow.xaml",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml",
-              "RelativeDocumentMoniker": "SetupWindow.xaml",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml",
-              "RelativeToolTip": "SetupWindow.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-04-08T10:58:57.357Z"
+              "Title": "MotorPanelViewModel.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\MotorPanelViewModel.cs",
+              "RelativeDocumentMoniker": "ViewModels\\MotorPanelViewModel.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\MotorPanelViewModel.cs",
+              "RelativeToolTip": "ViewModels\\MotorPanelViewModel.cs",
+              "ViewState": "AgIAACAAAAAAAAAAAAAwwFoAAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:09:08.816Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 3,
               "Title": "MotorPanelBlock.xaml.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml.cs",
               "RelativeDocumentMoniker": "Views\\MotorPanelBlock.xaml.cs",
               "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml.cs",
               "RelativeToolTip": "Views\\MotorPanelBlock.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAA6AAAAAAAAAA==",
+              "ViewState": "AgIAACcAAAAAAAAAAAAowEsAAAAMAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:15:10.501Z"
+              "WhenOpened": "2026-04-12T11:15:10.501Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 1,
+              "Title": "AppSymbols.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\AppSymbols.cs",
+              "RelativeDocumentMoniker": "Models\\AppSymbols.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\AppSymbols.cs",
+              "RelativeToolTip": "Models\\AppSymbols.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACEAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T10:56:29.241Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "CircularBuffer.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\CircularBuffer.cs",
+              "RelativeDocumentMoniker": "Models\\CircularBuffer.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\CircularBuffer.cs",
+              "RelativeToolTip": "Models\\CircularBuffer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAC0AAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:00:29.972Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "PhaseMetrics.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\PhaseMetrics.cs",
+              "RelativeDocumentMoniker": "Models\\PhaseMetrics.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\PhaseMetrics.cs",
+              "RelativeToolTip": "Models\\PhaseMetrics.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:01:46.426Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "OscilloscopeSnapshot.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\OscilloscopeSnapshot.cs",
+              "RelativeDocumentMoniker": "Models\\OscilloscopeSnapshot.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\OscilloscopeSnapshot.cs",
+              "RelativeToolTip": "Models\\OscilloscopeSnapshot.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:02:21.98Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "MotorSnapshot.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\MotorSnapshot.cs",
+              "RelativeDocumentMoniker": "Models\\MotorSnapshot.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\MotorSnapshot.cs",
+              "RelativeToolTip": "Models\\MotorSnapshot.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACUAAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T10:58:21.021Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "WatchDataType.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\WatchDataType.cs",
+              "RelativeDocumentMoniker": "Services\\WatchDataType.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\WatchDataType.cs",
+              "RelativeToolTip": "Services\\WatchDataType.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T12:03:27.767Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "ValueCodec.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ValueCodec.cs",
+              "RelativeDocumentMoniker": "Services\\ValueCodec.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ValueCodec.cs",
+              "RelativeToolTip": "Services\\ValueCodec.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T12:03:58.387Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "OscilloscopeAnalyzer.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\OscilloscopeAnalyzer.cs",
+              "RelativeDocumentMoniker": "Services\\OscilloscopeAnalyzer.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\OscilloscopeAnalyzer.cs",
+              "RelativeToolTip": "Services\\OscilloscopeAnalyzer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T11:05:05.378Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "MotorPanelBlock.xaml",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml",
+              "RelativeDocumentMoniker": "Views\\MotorPanelBlock.xaml",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml",
+              "RelativeToolTip": "Views\\MotorPanelBlock.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-04-12T11:15:07.241Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "App.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml.cs",
+              "RelativeDocumentMoniker": "App.xaml.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml.cs",
+              "RelativeToolTip": "App.xaml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-08T11:04:18.112Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
               "Title": "MotorPanelFOC.xaml.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelFOC.xaml.cs",
               "RelativeDocumentMoniker": "Views\\MotorPanelFOC.xaml.cs",
@@ -226,18 +360,55 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "MotorPanelBlock.xaml",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml",
-              "RelativeDocumentMoniker": "Views\\MotorPanelBlock.xaml",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelBlock.xaml",
-              "RelativeToolTip": "Views\\MotorPanelBlock.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-04-12T11:15:07.241Z"
+              "DocumentIndex": 15,
+              "Title": "JLinkCommanderClient.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkCommanderClient.cs",
+              "RelativeDocumentMoniker": "Services\\JLinkCommanderClient.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkCommanderClient.cs",
+              "RelativeToolTip": "Services\\JLinkCommanderClient.cs",
+              "ViewState": "AgIAADAAAAAAAAAAAAAmwGsAAABrAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T12:03:50.722Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 16,
+              "Title": "JLinkConnectionException.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkConnectionException.cs",
+              "RelativeDocumentMoniker": "Services\\JLinkConnectionException.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkConnectionException.cs",
+              "RelativeToolTip": "Services\\JLinkConnectionException.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T12:13:14.503Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "AssemblyInfo.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\AssemblyInfo.cs",
+              "RelativeDocumentMoniker": "AssemblyInfo.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\AssemblyInfo.cs",
+              "RelativeToolTip": "AssemblyInfo.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-12T10:53:04.974Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "App.xaml",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml",
+              "RelativeDocumentMoniker": "App.xaml",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\App.xaml",
+              "RelativeToolTip": "App.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-04-08T11:04:15.067Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
               "Title": "MotorPanelFOC.xaml",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\MotorPanelFOC.xaml",
               "RelativeDocumentMoniker": "Views\\MotorPanelFOC.xaml",
@@ -248,7 +419,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 26,
               "Title": "OscilloscopeWindow.xaml",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\OscilloscopeWindow.xaml",
               "RelativeDocumentMoniker": "Views\\OscilloscopeWindow.xaml",
@@ -259,7 +430,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 27,
               "Title": "OscilloscopeWindow.xaml.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Views\\OscilloscopeWindow.xaml.cs",
               "RelativeDocumentMoniker": "Views\\OscilloscopeWindow.xaml.cs",
@@ -271,7 +442,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 21,
               "Title": "ViewModelBase.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\ViewModelBase.cs",
               "RelativeDocumentMoniker": "ViewModels\\ViewModelBase.cs",
@@ -283,7 +454,42 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 23,
+              "Title": "MotorPanelV2.csproj",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
+              "RelativeDocumentMoniker": "MotorPanelV2.csproj",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
+              "RelativeToolTip": "MotorPanelV2.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-12T10:43:30.561Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "SetupWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml",
+              "RelativeDocumentMoniker": "SetupWindow.xaml",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml",
+              "RelativeToolTip": "SetupWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-04-08T10:58:57.357Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "SetupWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml.cs",
+              "RelativeDocumentMoniker": "SetupWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\SetupWindow.xaml.cs",
+              "RelativeToolTip": "SetupWindow.xaml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-08T10:58:57.225Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
               "Title": "OscilloscopeViewModel.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\OscilloscopeViewModel.cs",
               "RelativeDocumentMoniker": "ViewModels\\OscilloscopeViewModel.cs",
@@ -295,91 +501,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "MotorPanelViewModel.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\MotorPanelViewModel.cs",
-              "RelativeDocumentMoniker": "ViewModels\\MotorPanelViewModel.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\ViewModels\\MotorPanelViewModel.cs",
-              "RelativeToolTip": "ViewModels\\MotorPanelViewModel.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGMAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:09:08.816Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "WatchDataType.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\WatchDataType.cs",
-              "RelativeDocumentMoniker": "Services\\WatchDataType.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\WatchDataType.cs",
-              "RelativeToolTip": "Services\\WatchDataType.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:03:27.767Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
-              "Title": "ValueCodec.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ValueCodec.cs",
-              "RelativeDocumentMoniker": "Services\\ValueCodec.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ValueCodec.cs",
-              "RelativeToolTip": "Services\\ValueCodec.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:03:58.387Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 16,
-              "Title": "OscilloscopeAnalyzer.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\OscilloscopeAnalyzer.cs",
-              "RelativeDocumentMoniker": "Services\\OscilloscopeAnalyzer.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\OscilloscopeAnalyzer.cs",
-              "RelativeToolTip": "Services\\OscilloscopeAnalyzer.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEgAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:05:05.378Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
-              "Title": "MotorPollingService.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorPollingService.cs",
-              "RelativeDocumentMoniker": "Services\\MotorPollingService.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorPollingService.cs",
-              "RelativeToolTip": "Services\\MotorPollingService.cs",
-              "ViewState": "AgIAACwAAAAAAAAAAAAgwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:06:41.179Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "MotorGateway.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorGateway.cs",
-              "RelativeDocumentMoniker": "Services\\MotorGateway.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\MotorGateway.cs",
-              "RelativeToolTip": "Services\\MotorGateway.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:03:05.347Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "JLinkConnectionException.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkConnectionException.cs",
-              "RelativeDocumentMoniker": "Services\\JLinkConnectionException.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkConnectionException.cs",
-              "RelativeToolTip": "Services\\JLinkConnectionException.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:13:14.503Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 29,
               "Title": "JLinkCommanderSettings.cs",
               "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkCommanderSettings.cs",
               "RelativeDocumentMoniker": "Services\\JLinkCommanderSettings.cs",
@@ -388,114 +510,6 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-04-12T12:03:56.83Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "JLinkCommanderClient.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkCommanderClient.cs",
-              "RelativeDocumentMoniker": "Services\\JLinkCommanderClient.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\JLinkCommanderClient.cs",
-              "RelativeToolTip": "Services\\JLinkCommanderClient.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:03:50.722Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "ElfSymbolReader.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbolReader.cs",
-              "RelativeDocumentMoniker": "Services\\ElfSymbolReader.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbolReader.cs",
-              "RelativeToolTip": "Services\\ElfSymbolReader.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:03:35.786Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 23,
-              "Title": "ElfSymbol.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbol.cs",
-              "RelativeDocumentMoniker": "Services\\ElfSymbol.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Services\\ElfSymbol.cs",
-              "RelativeToolTip": "Services\\ElfSymbol.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T12:03:16.665Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 24,
-              "Title": "PhaseMetrics.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\PhaseMetrics.cs",
-              "RelativeDocumentMoniker": "Models\\PhaseMetrics.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\PhaseMetrics.cs",
-              "RelativeToolTip": "Models\\PhaseMetrics.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:01:46.426Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 25,
-              "Title": "OscilloscopeSnapshot.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\OscilloscopeSnapshot.cs",
-              "RelativeDocumentMoniker": "Models\\OscilloscopeSnapshot.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\OscilloscopeSnapshot.cs",
-              "RelativeToolTip": "Models\\OscilloscopeSnapshot.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:02:21.98Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 26,
-              "Title": "MotorSnapshot.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\MotorSnapshot.cs",
-              "RelativeDocumentMoniker": "Models\\MotorSnapshot.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\MotorSnapshot.cs",
-              "RelativeToolTip": "Models\\MotorSnapshot.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACwAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T10:58:21.021Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 27,
-              "Title": "CircularBuffer.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\CircularBuffer.cs",
-              "RelativeDocumentMoniker": "Models\\CircularBuffer.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\CircularBuffer.cs",
-              "RelativeToolTip": "Models\\CircularBuffer.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T11:00:29.972Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 28,
-              "Title": "AppSymbols.cs",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\AppSymbols.cs",
-              "RelativeDocumentMoniker": "Models\\AppSymbols.cs",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\Models\\AppSymbols.cs",
-              "RelativeToolTip": "Models\\AppSymbols.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-12T10:56:29.241Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 29,
-              "Title": "MotorPanelV2.csproj",
-              "DocumentMoniker": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-              "RelativeDocumentMoniker": "MotorPanelV2.csproj",
-              "ToolTip": "C:\\Users\\Matthias\\Desktop\\4AHET\\Dipl\\AA_Final_Motorcontrol_Solution\\MotorPanelV2\\MotorPanelV2.csproj",
-              "RelativeToolTip": "MotorPanelV2.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-04-12T10:43:30.561Z"
             }
           ]
         }

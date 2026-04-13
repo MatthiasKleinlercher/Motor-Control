@@ -1006,22 +1006,13 @@ void SMO_Init(smo_t *smo)
     smo->theta_rad = 0.0;
     smo->w_rad_s = 0.0f;
     
-    smo->alpha_omega = 0.3;
+    // optionale ω-Glättung
+    const float w_omega = 2.0f * 3.14159265f * 20.0f; // 20 Hz
+    smo->alpha_omega = 1.0f - expf(-w_omega * smo->Ts);
     
     smo->omega_hat_f = 0.0f;
     
     smo->theta_shift = 0.36f;
-    
-    // Test ohne LPF für e
-    smo->c.ki = 130.0f;
-    smo->c.kp = 9.0f;
-    smo->c.out_max = 1675.0f;
-    smo->c.out_min = -1675.0f;
-    smo->c.prevE = 0.0;
-    smo->c.prevU = 0.0;
-    smo->c.Ts = CONTROLLER_INTERRUPT_TIME;
-    smo->prevTh = 0.0f;
-    smo->speed_avg_samples = 32;
 }
 
 // Test ohne LPF für e
@@ -1055,7 +1046,7 @@ static inline void _SMO_Update(smo_t *smo, float32_t iAlpha, float32_t iBeta, fl
     smo->theta_rad = _wrap_pi(smo->theta_hat + smo->theta_shift);
 
     // w-Glättung (für Anzeige)
-    smo->omega_hat_f += 0.01*(smo->omega_hat - smo->omega_hat_f);
+    smo->omega_hat_f += smo->alpha_omega*(smo->omega_hat - smo->omega_hat_f);
 	PrintVars.we_OBS = smo->omega_hat_f;
 	
     smo->i_alpha_prev = iAlpha;
@@ -1681,7 +1672,7 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		offset = (vu + vv + vw) / 3.0;
 		vu -= offset; vv -= offset; vw -= offset;
 		Va = vu, Vb = vv, Vc = vw;
-		adc_meas.vu = vu; adc_meas.vv = vu; adc_meas.vu = vw;
+		adc_meas.vu = vu; adc_meas.vv = vv; adc_meas.vw = vw;
 		adc_meas.vdc = 0.022 * (float32_t)adc_data[7] - 0.1133;
 		
 		int16_t raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(8U);
@@ -1942,7 +1933,7 @@ static void panel_command_step(void)
     /* Panel -> gewünschte Betriebsarten übernehmen
        Falls deine Panel-Logik für Sensored invertiert ist, diese Zeile tauschen. */
     foc_controller_type = (Torque_Controlled != 0U) ? FOC_IQ_CONTROLLED : FOC_SPEED_CONTROLLED;
-    foc_type = (Sensored != 0U) ? FOC_SENSORLESS : FOC_SENSORED;
+    foc_type = (Sensored != 0U) ? FOC_SENSORED : FOC_SENSORLESS;
 
     /* 1) Enable / Disable */
     if (Enable == 0U)
@@ -2140,6 +2131,15 @@ int main(void)
     {
 	    panel_command_step();
 		system_fsm_step();
+		
+		char print_Array[33];
+    	float32_t data_Array[8] = {(float32_t)Enable, (float32_t)Start, We_ref, Iq_ref, (float32_t)Direction_CW, (float32_t)FOC, (float32_t)Torque_Controlled, (float32_t)Sensored};
+    	print_Array[0] = 0xAA;
+    	memcpy(&print_Array[1], data_Array, sizeof(data_Array));
+    	for (int i = 0; i < (int)sizeof(print_Array); i++) 
+    	{ 
+			printf("%c", print_Array[i]); 
+		}
     }
 }
 

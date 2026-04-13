@@ -71,6 +71,10 @@ namespace MotorPanelV2.Views
             BarPCBTemp.Value = _vm.PcbTemp;
             PointerWindingTemp.Value = _vm.BldcTemp;
             BarWindingTemp.Value = _vm.BldcTemp;
+
+            // Update chart data
+            
+
         }
 
         private async void BtnApplyTarget_Click(object sender, RoutedEventArgs e)

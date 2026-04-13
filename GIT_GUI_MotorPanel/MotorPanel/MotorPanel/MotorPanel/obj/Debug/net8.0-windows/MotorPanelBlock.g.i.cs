@@ -291,7 +291,7 @@ namespace MotorPanel {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/MotorPanel;component/motorpanelblock.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/MotorPanel;V1.0.0.0;component/motorpanelblock.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\MotorPanelBlock.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
