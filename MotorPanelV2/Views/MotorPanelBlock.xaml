@@ -135,7 +135,11 @@
                                                 ZoomMode="X"/>
                 </chart:SfChart.Behaviors>
 
-                <chart:FastLineSeries x:Name="DutycycleSeries" Label="Dutycycle"/>
+                <chart:FastLineSeries x:Name="DutycycleSeries"
+                      Label="Dutycycle"
+                      ItemsSource="{Binding DutySeries}"
+                      XBindingPath="X"
+                      YBindingPath="Y"/>
 
                 <chart:SfChart.Legend>
                     <chart:ChartLegend DockPosition="Floating"

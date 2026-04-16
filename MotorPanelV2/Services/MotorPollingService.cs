@@ -10,6 +10,9 @@ namespace MotorPanelV2.Services
         private readonly MotorGateway _gateway;
         private readonly OscilloscopeAnalyzer _analyzer = new();
 
+        private OscilloscopeSnapshot _latestOscilloscopeSnapshot = new();
+        private uint _lastScopeSequence = 0;
+
         private readonly CircularBuffer<double> _ua = new(2048);
         private readonly CircularBuffer<double> _ub = new(2048);
         private readonly CircularBuffer<double> _uc = new(2048);
@@ -70,6 +73,13 @@ namespace MotorPanelV2.Services
                 {
                     var snapshot = await _gateway.ReadSnapshotAsync(token);
 
+                    var frame = await _gateway.TryReadOscilloscopeFrameAsync(_lastScopeSequence, token);
+                    if (frame != null)
+                    {
+                        _lastScopeSequence = frame.Sequence;
+                        _latestOscilloscopeSnapshot = BuildOscilloscopeSnapshot(frame);
+                    }
+
                     lock (_sync)
                     {
                         Latest = snapshot;
@@ -122,30 +132,48 @@ namespace MotorPanelV2.Services
             }
         }
 
+
+        private OscilloscopeSnapshot BuildOscilloscopeSnapshot(OscilloscopeFrame frame)
+        {
+            var ua = Array.ConvertAll(frame.Va, x => (double)x);
+            var ub = Array.ConvertAll(frame.Vb, x => (double)x);
+            var uc = Array.ConvertAll(frame.Vc, x => (double)x);
+
+            var ia = Array.ConvertAll(frame.Ia, x => (double)x);
+            var ib = Array.ConvertAll(frame.Ib, x => (double)x);
+            var ic = Array.ConvertAll(frame.Ic, x => (double)x);
+
+            var phaseA = _analyzer.Analyze(ua, ia);
+            var phaseB = _analyzer.Analyze(ub, ib);
+            var phaseC = _analyzer.Analyze(uc, ic);
+
+            return new OscilloscopeSnapshot
+            {
+                Ua = ua,
+                Ub = ub,
+                Uc = uc,
+                Ia = ia,
+                Ib = ib,
+                Ic = ic,
+
+                PhaseA = phaseA,
+                PhaseB = phaseB,
+                PhaseC = phaseC,
+
+                TotalActivePower = phaseA.ActivePower + phaseB.ActivePower + phaseC.ActivePower,
+                TotalReactivePower = phaseA.ReactivePower + phaseB.ReactivePower + phaseC.ReactivePower,
+                TotalApparentPower = phaseA.ApparentPower + phaseB.ApparentPower + phaseC.ApparentPower,
+                TotalDistortionReactivePower = phaseA.DistortionReactivePower + phaseB.DistortionReactivePower + phaseC.DistortionReactivePower,
+
+                SamplesPerPeriod = frame.SampleCount
+            };
+        }
+
         public OscilloscopeSnapshot GetOscilloscopeSnapshot()
         {
             lock (_sync)
             {
-                var ua = _ua.Snapshot();
-                var ub = _ub.Snapshot();
-                var uc = _uc.Snapshot();
-                var ia = _ia.Snapshot();
-                var ib = _ib.Snapshot();
-                var ic = _ic.Snapshot();
-
-                return new OscilloscopeSnapshot
-                {
-                    Ua = ua,
-                    Ub = ub,
-                    Uc = uc,
-                    Ia = ia,
-                    Ib = ib,
-                    Ic = ic,
-
-                    PhaseA = _analyzer.Analyze(ua, ia),
-                    PhaseB = _analyzer.Analyze(ub, ib),
-                    PhaseC = _analyzer.Analyze(uc, ic)
-                };
+                return _latestOscilloscopeSnapshot;
             }
         }
 

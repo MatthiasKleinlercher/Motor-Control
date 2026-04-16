@@ -32,6 +32,7 @@
 #include "cy_cordic.h"
 #include "cy_pdl.h"
 #include <stdbool.h>
+#include "Scopecapture.h"
 
 // include for TCPWM
 #include "cy_tcpwm_counter.h"
@@ -361,7 +362,6 @@ adc_cal_ls_clamp_t adc_calibration;
 
 // ADC - meas values with voltage and current data
 volatile  meas_si_t adc_meas;
-volatile bool adc_meas_valid = false;
 
 // calculated voltages for transformation
 volatile ab_t invClarkeVoltage;
@@ -1243,11 +1243,12 @@ void controller_counter_intr_handler()
 	uint32_t intrStatus = Cy_TCPWM_GetInterruptStatusMasked(Controller_Counter_HW, Controller_Counter_NUM);
 	
 	static const float32_t OL_TIME = 5.0;
-	static const float32_t OL_WE = 200.0;
+	static const float32_t OL_WE = 200.0f;
+	static const float32_t MAX_WE = 628.0f;
 	static const float32_t OL_DUTY = 0.2;
 	static const float32_t CALL_TIME = CONTROLLER_INTERRUPT_TIME;
 	
-	float32_t we_ref = _sat(We_ref, 200.0f, 628.0f);
+	float32_t we_ref = _sat(We_ref, OL_WE, MAX_WE);
 	
 	// =========================
     // BLOCK
@@ -1286,8 +1287,11 @@ void controller_counter_intr_handler()
 	        system_state = SYSTEM_READY;
 		}
 		
+		float electrical_frequency_hz = fabsf(we_m) / TWO_PI;
+		ScopeCapture_SetFrequencyHz(electrical_frequency_hz);
+		
 		_Block(duty, hall_values.lut_idx, (Direction_cw != 0U));
-
+		
 		We = we_m;
 		Duty = duty;
 	}
@@ -1353,6 +1357,9 @@ void controller_counter_intr_handler()
 			    th = _SMO_GetTheta(&SMO);
 			}
 			
+			float electrical_frequency_hz = fabsf(we) / TWO_PI;
+			ScopeCapture_SetFrequencyHz(electrical_frequency_hz);
+			
 			c = cosf(th);
 			s = sinf(th);
 			_park_dq(ialpha, ibeta, s, c, &id, &iq);
@@ -1368,7 +1375,20 @@ void controller_counter_intr_handler()
 			}
 
 			
-			if (foc_controller_type == FOC_IQ_CONTROLLED) iq_ref = Iq_ref;
+			if (foc_controller_type == FOC_IQ_CONTROLLED) 
+			{
+				iq_ref = Iq_ref;
+				if (fabsf(we) < OL_WE) 
+				{
+					foc_controller_type = FOC_SPEED_CONTROLLED;
+					We_ref = OL_WE;
+				}
+				if (fabsf(we) > OL_WE)
+				{
+					foc_controller_type = FOC_SPEED_CONTROLLED;
+					We_ref = MAX_WE;
+				}
+			}
 			
 			vd = _pi_controller_step(&d, 0.0f, id);
 			vq = _pi_controller_step(&q, iq_ref, iq);
@@ -1653,9 +1673,6 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		
         /* reads all the voltage and current data */
         uint8_t count = Cy_HPPASS_FIFO_ReadAll(ADC_FIFO_IDX, adc_data, adc_chan);
-		
-		if (count == 16U) adc_meas_valid = true;
-		else adc_meas_valid = false;
 
 		float32_t iu = -0.0189f * (float32_t)adc_data[0] + 38.352;
 		float32_t iv = -0.0184f * (float32_t)adc_data[1] + 37.684;
@@ -1684,6 +1701,7 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		I_Bus = adc_meas.idc;
 		V_Bus = adc_meas.vdc;
 		
+		ScopeCapture_PushSample(vu, vv, vw, iu, iv, iw);
 		
         if (system_state == SYSTEM_STARTUP_FOC_PREALIGN && inj_collect_now)
         {
@@ -2101,6 +2119,8 @@ void init()
     
     Cy_GPIO_Pin_Init(SW1_PORT, SW1_NUM, &SW1_config);
     Cy_GPIO_Pin_Init(SW2_PORT, SW2_NUM, &SW2_config);
+    
+    ScopeCapture_Init();
 
     /* ADC FIFO ISR */
     Cy_HPPASS_FIFO_SetInterruptMask(CY_HPPASS_INTR_FIFO_0_LEVEL);
@@ -2131,15 +2151,7 @@ int main(void)
     {
 	    panel_command_step();
 		system_fsm_step();
-		
-		char print_Array[33];
-    	float32_t data_Array[8] = {(float32_t)Enable, (float32_t)Start, We_ref, Iq_ref, (float32_t)Direction_CW, (float32_t)FOC, (float32_t)Torque_Controlled, (float32_t)Sensored};
-    	print_Array[0] = 0xAA;
-    	memcpy(&print_Array[1], data_Array, sizeof(data_Array));
-    	for (int i = 0; i < (int)sizeof(print_Array); i++) 
-    	{ 
-			printf("%c", print_Array[i]); 
-		}
+		ScopeCapture_Task();
     }
 }
 

@@ -38,5 +38,18 @@ namespace MotorPanelV2.Models
         public const string PhaseCurrentA = "Ia";
         public const string PhaseCurrentB = "Ib";
         public const string PhaseCurrentC = "Ic";
+
+        public const string ScopeReady = "ScopeReady";
+        public const string ScopeSequence = "ScopeSequence";
+        public const string ScopeSampleCount = "ScopeSampleCount";
+        public const string ScopeTargetSamples = "ScopeTargetSamples";
+        public const string ScopeFreqHz = "ScopeFreqHz";
+
+        public const string ScopeVa = "ScopeVa";
+        public const string ScopeVb = "ScopeVb";
+        public const string ScopeVc = "ScopeVc";
+        public const string ScopeIa = "ScopeIa";
+        public const string ScopeIb = "ScopeIb";
+        public const string ScopeIc = "ScopeIc";
     }
 }

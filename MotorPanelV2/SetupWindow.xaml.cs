@@ -47,7 +47,7 @@ namespace MotorPanelV2
                 panel.Show();
                 Close();
 
-                await panel.InitializeAsync();
+                //await panel.InitializeAsync();
             }
             catch (Exception ex)
             {
@@ -66,7 +66,7 @@ namespace MotorPanelV2
                 panel.Show();
                 Close();
 
-                await panel.InitializeAsync();
+                //await panel.InitializeAsync();
             }
             catch (Exception ex)
             {

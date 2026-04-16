@@ -282,8 +282,17 @@
                     <chart:NumericalAxis Header="Id, Iq [A]" />
                 </chart:SfChart.SecondaryAxis>
 
-                <chart:FastLineSeries x:Name="IdSeries" Label="Id"/>
-                <chart:FastLineSeries x:Name="IqSeries" Label="Iq"/>
+                <chart:FastLineSeries x:Name="IdSeries"
+                      Label="Id"
+                      ItemsSource="{Binding IdSeries}"
+                      XBindingPath="X"
+                      YBindingPath="Y"/>
+
+                <chart:FastLineSeries x:Name="IqSeries"
+                      Label="Iq"
+                      ItemsSource="{Binding IqSeries}"
+                      XBindingPath="X"
+                      YBindingPath="Y"/>
 
                 <chart:SfChart.Legend>
                     <chart:ChartLegend DockPosition="Floating"
@@ -307,8 +316,17 @@
                     <chart:NumericalAxis Header="Vd, Vq [V]" />
                 </chart:SfChart.SecondaryAxis>
 
-                <chart:FastLineSeries x:Name="vdSeries" Label="Vd"/>
-                <chart:FastLineSeries x:Name="vqSeries" Label="Vq"/>
+                <chart:FastLineSeries x:Name="vdSeries"
+                      Label="Vd"
+                      ItemsSource="{Binding VdSeries}"
+                      XBindingPath="X"
+                      YBindingPath="Y"/>
+
+                <chart:FastLineSeries x:Name="vqSeries"
+                      Label="Vq"
+                      ItemsSource="{Binding VqSeries}"
+                      XBindingPath="X"
+                      YBindingPath="Y"/>
 
                 <chart:SfChart.Legend>
                     <chart:ChartLegend DockPosition="Floating"

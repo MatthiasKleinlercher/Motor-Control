@@ -56,11 +56,11 @@ namespace MotorPanelV2.ViewModels
         public bool Start => Snapshot.Start != 0;
         public bool DirectionCw => Snapshot.DirectionCw != 0;
 
-        public ObservableCollection<(double X, double Y)> IdSeries { get; } = new();
-        public ObservableCollection<(double X, double Y)> IqSeries { get; } = new();
-        public ObservableCollection<(double X, double Y)> VdSeries { get; } = new();
-        public ObservableCollection<(double X, double Y)> VqSeries { get; } = new();
-        public ObservableCollection<(double X, double Y)> DutySeries { get; } = new();
+        public ObservableCollection<ChartPoint> IdSeries { get; } = new();
+        public ObservableCollection<ChartPoint> IqSeries { get; } = new();
+        public ObservableCollection<ChartPoint> VdSeries { get; } = new();
+        public ObservableCollection<ChartPoint> VqSeries { get; } = new();
+        public ObservableCollection<ChartPoint> DutySeries { get; } = new();
 
         public MotorPanelViewModel(MotorPollingService service)
         {
@@ -99,5 +99,51 @@ namespace MotorPanelV2.ViewModels
         public Task SetFocControllerTypeAsync(uint value) => _service.SetFocControllerTypeAsync(value);
 
         public OscilloscopeSnapshot GetOscilloscopeSnapshot() => _service.GetOscilloscopeSnapshot();
+
+        // Charts
+        public void AddFocChartPoints(double timeSeconds)
+        {
+            AddPoint(IdSeries, timeSeconds, Snapshot.Id);
+            AddPoint(IqSeries, timeSeconds, Snapshot.Iq);
+            AddPoint(VdSeries, timeSeconds, Snapshot.Vd);
+            AddPoint(VqSeries, timeSeconds, Snapshot.Vq);
+        }
+
+        public void AddBlockChartPoint(double timeSeconds)
+        {
+            AddPoint(DutySeries, timeSeconds, Snapshot.Duty);
+        }
+
+        public void TrimCharts(double windowSeconds)
+        {
+            TrimSeries(IdSeries, windowSeconds);
+            TrimSeries(IqSeries, windowSeconds);
+            TrimSeries(VdSeries, windowSeconds);
+            TrimSeries(VqSeries, windowSeconds);
+            TrimSeries(DutySeries, windowSeconds);
+        }
+
+        private static void AddPoint(ObservableCollection<ChartPoint> series, double timeSeconds, double value)
+        {
+            series.Add(new ChartPoint
+            {
+                X = timeSeconds,
+                Y = value
+            });
+        }
+
+        private static void TrimSeries(ObservableCollection<ChartPoint> series, double windowSeconds)
+        {
+            if (series.Count == 0)
+                return;
+
+            double maxX = series[^1].X;
+            double minX = Math.Max(0.0, maxX - windowSeconds);
+
+            while (series.Count > 0 && series[0].X < minX)
+            {
+                series.RemoveAt(0);
+            }
+        }
     }
 }

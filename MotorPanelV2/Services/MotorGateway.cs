@@ -138,6 +138,107 @@ namespace MotorPanelV2.Services
             }
         }
 
+        public async Task<OscilloscopeFrame?> TryReadOscilloscopeFrameAsync(
+            uint lastSequence,
+            CancellationToken token)
+        {
+            uint ready = await ReadUInt32SymbolAsync(AppSymbols.ScopeReady, token);
+            if (ready == 0)
+                return null;
+
+            uint sequence = await ReadUInt32SymbolAsync(AppSymbols.ScopeSequence, token);
+            if (sequence == lastSequence)
+                return null;
+
+            uint sampleCountRaw = await ReadUInt32SymbolAsync(AppSymbols.ScopeSampleCount, token);
+            uint targetSamplesRaw = await ReadUInt32SymbolAsync(AppSymbols.ScopeTargetSamples, token);
+            float freqHz = await ReadFloatSymbolAsync(AppSymbols.ScopeFreqHz, token);
+
+            int sampleCount = checked((int)sampleCountRaw);
+            if (sampleCount <= 0)
+                return null;
+
+            float[] va = await ReadFloatArrayAsync(AppSymbols.ScopeVa, sampleCount, token);
+            float[] vb = await ReadFloatArrayAsync(AppSymbols.ScopeVb, sampleCount, token);
+            float[] vc = await ReadFloatArrayAsync(AppSymbols.ScopeVc, sampleCount, token);
+            float[] ia = await ReadFloatArrayAsync(AppSymbols.ScopeIa, sampleCount, token);
+            float[] ib = await ReadFloatArrayAsync(AppSymbols.ScopeIb, sampleCount, token);
+            float[] ic = await ReadFloatArrayAsync(AppSymbols.ScopeIc, sampleCount, token);
+
+            return new OscilloscopeFrame
+            {
+                Sequence = sequence,
+                SampleCount = sampleCount,
+                FrequencyHz = freqHz,
+                Va = va,
+                Vb = vb,
+                Vc = vc,
+                Ia = ia,
+                Ib = ib,
+                Ic = ic
+            };
+        }
+
+        private async Task<uint> ReadUInt32SymbolAsync(string symbol, CancellationToken token)
+        {
+            if (!_symbols.TryGetValue(symbol, out var elfSymbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbol}");
+
+            await _ioLock.WaitAsync(token);
+            try
+            {
+                byte[] raw = await _client.ReadMemoryAsync(elfSymbol.Address, 4);
+                return BitConverter.ToUInt32(raw, 0);
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
+        }
+
+        private async Task<float> ReadFloatSymbolAsync(string symbol, CancellationToken token)
+        {
+            if (!_symbols.TryGetValue(symbol, out var elfSymbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbol}");
+
+            await _ioLock.WaitAsync(token);
+            try
+            {
+                byte[] raw = await _client.ReadMemoryAsync(elfSymbol.Address, 4);
+                return BitConverter.ToSingle(raw, 0);
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
+        }
+
+        private async Task<float[]> ReadFloatArrayAsync(string symbol, int count, CancellationToken token)
+        {
+            if (!_symbols.TryGetValue(symbol, out var elfSymbol))
+                throw new InvalidOperationException($"ELF symbol not found: {symbol}");
+
+            int byteCount = checked(count * 4);
+            float[] result = new float[count];
+
+            await _ioLock.WaitAsync(token);
+            try
+            {
+                byte[] raw = await _client.ReadMemoryAsync(elfSymbol.Address, byteCount);
+
+                for (int i = 0; i < count; i++)
+                {
+                    result[i] = BitConverter.ToSingle(raw, i * 4);
+                }
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
+
+            return result;
+        }
+
         public Task SetEnableAsync(bool on, CancellationToken token = default) =>
             WriteUInt8Async(AppSymbols.Enable, on ? (byte)1 : (byte)0, token);
 

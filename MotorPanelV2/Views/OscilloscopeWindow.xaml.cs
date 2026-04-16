@@ -1,12 +1,8 @@
 ﻿using MotorPanelV2.ViewModels;
-using System;
 using System.Windows;
 
 namespace MotorPanelV2.Views
 {
-    /// <summary>
-    /// Interaction logic for OscilloscopeWindow.xaml
-    /// </summary>
     public partial class OscilloscopeWindow : Window
     {
         private readonly OscilloscopeViewModel _vm;

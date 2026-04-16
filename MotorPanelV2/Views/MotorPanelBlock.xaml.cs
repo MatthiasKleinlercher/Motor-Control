@@ -19,6 +19,7 @@ namespace MotorPanelV2.Views
 
         private readonly MotorPanelViewModel _vm;
         private readonly DispatcherTimer _uiTimer = new();
+        private readonly System.Diagnostics.Stopwatch _sw = new();
 
         public MotorPanelBlock(MotorPollingService service)
         {
@@ -36,6 +37,7 @@ namespace MotorPanelV2.Views
             ShowConnectionOverlay("Verbinde zum Mikrocontroller...");
             await _vm.StartServiceAsync();
             _uiTimer.Start();
+            _sw.Start();
 
             try
             {
@@ -72,9 +74,12 @@ namespace MotorPanelV2.Views
             PointerWindingTemp.Value = _vm.BldcTemp;
             BarWindingTemp.Value = _vm.BldcTemp;
 
-            // Update chart data
-            
+            double t = _sw.Elapsed.TotalSeconds;
 
+            _vm.AddBlockChartPoint(t);
+            _vm.TrimCharts(_chartWindowSeconds);
+
+            DutycycleChart.InvalidateVisual();
         }
 
         private async void BtnApplyTarget_Click(object sender, RoutedEventArgs e)

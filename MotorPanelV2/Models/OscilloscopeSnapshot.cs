@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Generic;
 
 namespace MotorPanelV2.Models
 {
@@ -17,5 +15,12 @@ namespace MotorPanelV2.Models
         public PhaseMetrics PhaseA { get; init; } = new();
         public PhaseMetrics PhaseB { get; init; } = new();
         public PhaseMetrics PhaseC { get; init; } = new();
+
+        public double TotalActivePower { get; init; }
+        public double TotalReactivePower { get; init; }
+        public double TotalApparentPower { get; init; }
+        public double TotalDistortionReactivePower { get; init; }
+
+        public int SamplesPerPeriod { get; init; }
     }
 }
