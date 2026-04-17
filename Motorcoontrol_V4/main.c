@@ -183,6 +183,12 @@ typedef struct
 	float32_t ealpha_f; //LPF Zustand alpha
 	float32_t ebeta_f; //LPF-Zustand beta
 	
+	float32_t i_alpha_f, i_beta_f;
+	float32_t i_alpha_f_prev, i_beta_f_prev;
+	float32_t di_alpha_f, di_beta_f;
+	float32_t alpha_i, alpha_di;
+	
+	
 	// ---- Vorherige Werte ----
 	float32_t i_alpha_prev;
 	float32_t i_beta_prev;
@@ -297,6 +303,8 @@ typedef struct
 	float32_t we;
 	float32_t we_hall;
 	float32_t we_OBS;
+	float32_t th_obs;
+	float32_t th_hall;
 	float32_t vd;
 	float32_t vq;
 	float32_t iq_ref;
@@ -437,7 +445,6 @@ volatile uint8_t Sensored = 0U;
 
 // Test Vars
 volatile Print_t PrintVars;
-float32_t alpha = 0.0;
 /*******************************************************************************
 * Functions
 *******************************************************************************/
@@ -953,15 +960,33 @@ static inline void foc_switch_ctrl_methode()
         float32_t we_h = _HALL_get_we(&hall_values);
 
         __disable_irq();
-        SMO.theta_hat   = _wrap_pi(th_h - SMO.theta_shift);
-        SMO.theta_rad   = th_h;
-        SMO.omega_hat   = we_h;
-        SMO.omega_hat_f = we_h;
-        SMO.integ_e     = we_h;
+        SMO.theta_hat   = _wrap_pi(th_h);
+		SMO.theta_rad   = _wrap_pi(th_h);
+		SMO.omega_hat   = we_h;
+		SMO.omega_hat_f = we_h;
+		SMO.integ_e     = we_h;
+		SMO.theta_shift = atanf(fabsf(we_h) / SMO.w_e0_emf);
         __enable_irq();
 
         foc_type = FOC_SENSORLESS;
     }
+}
+
+static inline void _SMO_Seed(smo_t *smo, float32_t theta_e, float32_t omega_e)
+{
+    theta_e = _wrap_pi(theta_e);
+
+    smo->theta_hat   = theta_e;
+    smo->theta_rad   = theta_e;
+
+    smo->omega_hat   = omega_e;
+    smo->omega_hat_f = omega_e;
+
+    // PLL-Integrator auf aktuelle elektrische Frequenz vorladen
+    smo->integ_e     = omega_e;
+
+    // aktuelle LPF-Phasenkompensation passend zur Seed-Geschwindigkeit
+    smo->theta_shift = atanf(fabsf(omega_e) / smo->w_e0_emf);
 }
 /******************************************************************************/
 
@@ -974,83 +999,138 @@ static inline void foc_switch_ctrl_methode()
 				 
 * All function for Slidemode Observer to calc. the rotor angle
 *******************************************************************************/
-
 void SMO_Init(smo_t *smo)
 {
-	smo->R = 0.035;
-    smo->L = 0.000086;
+    smo->R = 0.035f;
+    smo->L = 0.000086f;
     smo->Ts = CONTROLLER_INTERRUPT_TIME;
-    smo->fs = 1.0/CONTROLLER_INTERRUPT_TIME;
-    smo->p  = 1.0;
-    
-    smo->ealpha_f = 0.0f;  smo->ebeta_f = 0.0f;
-    smo->i_alpha_prev = 0.0f;  smo->i_beta_prev = 0.0f;
-    smo->theta_prev = 0.0f;
-    
-    // PLL-Startwerte (z.B. aus deinem Open-Loop)
+    smo->fs = 1.0f / CONTROLLER_INTERRUPT_TIME;
+
+    smo->p  = 2.0f;
+
+    smo->ealpha_f = 0.0f;
+    smo->ebeta_f  = 0.0f;
+
+    smo->i_alpha_prev = 0.0f;
+    smo->i_beta_prev  = 0.0f;
+    smo->theta_prev   = 0.0f;
+
     smo->theta_hat = 0.0f;
     smo->omega_hat = 0.0f;
     smo->integ_e   = 0.0f;
 
-    //Kp ~ 2*w_pll, Ki ~ (w_pll)^2; w_pll << w0_emf
-    const float w_pll = 2.0f * 3.14159265f * 15.0f;   // 15 Hz
+    const float32_t w_pll = 2.0f * 3.14159265f * 8.0f;
     smo->Kp_pll = 1.4f * w_pll;
-    smo->Ki_pll = (w_pll*w_pll);
+    smo->Ki_pll = w_pll * w_pll;
+
     smo->theta_emf_raw = 0.0f;
-    
-    smo->w_e0_emf = w_pll * 6.0;
+
+    smo->w_e0_emf = 2.0f * 3.14159265f * 80.0f;
     smo->alpha_emf = 1.0f - expf(-smo->w_e0_emf * smo->Ts);
     if (smo->alpha_emf > 1.0f) smo->alpha_emf = 1.0f;
     if (smo->alpha_emf < 0.0f) smo->alpha_emf = 0.0f;
-    
-    smo->theta_rad = 0.0;
-    smo->w_rad_s = 0.0f;
-    
-    // optionale ω-Glättung
-    const float w_omega = 2.0f * 3.14159265f * 20.0f; // 20 Hz
+
+    smo->theta_rad = 0.0f;
+    smo->w_rad_s   = 0.0f;
+
+    const float32_t w_omega = 2.0f * 3.14159265f * 8.0f;
     smo->alpha_omega = 1.0f - expf(-w_omega * smo->Ts);
-    
+
+    const float32_t w_i  = 2.0f * 3.14159265f * 300.0f;
+    const float32_t w_di = 2.0f * 3.14159265f * 200.0f;
+
+    smo->alpha_i  = 1.0f - expf(-w_i  * smo->Ts);
+    smo->alpha_di = 1.0f - expf(-w_di * smo->Ts);
+
+    smo->i_alpha_f = 0.0f;
+    smo->i_beta_f  = 0.0f;
+    smo->i_alpha_f_prev = 0.0f;
+    smo->i_beta_f_prev  = 0.0f;
+    smo->di_alpha_f = 0.0f;
+    smo->di_beta_f  = 0.0f;
+
     smo->omega_hat_f = 0.0f;
-    
-    smo->theta_shift = 0.36f;
+    smo->theta_shift = 0.0f;
 }
 
-// Test ohne LPF für e
 
-static inline void _SMO_Update(smo_t *smo, float32_t iAlpha, float32_t iBeta, float32_t vAlpha, float32_t vBeta)
+static inline void _SMO_Update(smo_t *smo,
+                               float32_t iAlpha,
+                               float32_t iBeta,
+                               float32_t vAlpha,
+                               float32_t vBeta)
 {
-	const float32_t di_alpha = (iAlpha - smo->i_alpha_prev) * smo->fs;
-    const float32_t di_beta  = (iBeta  - smo->i_beta_prev)  * smo->fs;
-	
-	// EMF = v - R*i - L*di/dt
-    float32_t e_alpha = vAlpha - (smo->R * iAlpha) - (smo->L * di_alpha);
-    float32_t e_beta  = vBeta  - (smo->R * iBeta)  - (smo->L * di_beta);
-	
-	const float32_t a = smo->alpha_emf;
-    smo->ealpha_f += a * (e_alpha - smo->ealpha_f);
-    smo->ebeta_f  += a * (e_beta  - smo->ebeta_f);
-	
-	float32_t e_theta = -((smo->ebeta_f * sinf(smo->theta_hat)) + (smo->ealpha_f * cosf(smo->theta_hat)));
-	
-	// PLL mit einfachem Antiwindup
+    const float32_t HALF_PI = 1.57079633f;
+
+    // 1) Strom filtern
+    smo->i_alpha_f += smo->alpha_i * (iAlpha - smo->i_alpha_f);
+    smo->i_beta_f  += smo->alpha_i * (iBeta  - smo->i_beta_f);
+
+    // 2) di/dt aus gefiltertem Strom
+    float32_t di_alpha_raw = (smo->i_alpha_f - smo->i_alpha_f_prev) * smo->fs;
+    float32_t di_beta_raw  = (smo->i_beta_f  - smo->i_beta_f_prev)  * smo->fs;
+
+    smo->di_alpha_f += smo->alpha_di * (di_alpha_raw - smo->di_alpha_f);
+    smo->di_beta_f  += smo->alpha_di * (di_beta_raw  - smo->di_beta_f);
+
+    // 3) BEMF schätzen
+    float32_t e_alpha = vAlpha - (smo->R * smo->i_alpha_f) - (smo->L * smo->di_alpha_f);
+    float32_t e_beta  = vBeta  - (smo->R * smo->i_beta_f)  - (smo->L * smo->di_beta_f);
+
+    // 4) BEMF filtern
+    float32_t w_emf = 2.0f * 3.14159265f * 80.0f;
+    float32_t a_emf = 1.0f - expf(-w_emf * smo->Ts);
+
+    smo->ealpha_f += a_emf * (e_alpha - smo->ealpha_f);
+    smo->ebeta_f  += a_emf * (e_beta  - smo->ebeta_f);
+
+    // 5) LPF-Verzögerung der BEMF
+    smo->theta_shift = atanf(fabsf(smo->omega_hat_f) / w_emf);
+
+    // positive Start-Drehrichtung annehmen
+    float32_t dir = (smo->omega_hat_f >= 0.0f) ? 1.0f : -1.0f;
+
+    // WICHTIG:
+    // BEMF liegt um 90° zur Rotorflusslage versetzt
+    // LPF-Verzögerung abziehen
+    float32_t phi = _wrap_pi(smo->theta_hat + dir * HALF_PI - dir * smo->theta_shift);
+
+    float32_t s = sinf(phi);
+    float32_t c = cosf(phi);
+
+    // 6) Park-Projektion passend zu deiner FOC-Konvention
+    float32_t e_d = smo->ealpha_f * c + smo->ebeta_f * s;
+    float32_t e_q = smo->ebeta_f * c - smo->ealpha_f * s;
+
+    // Normierung
+    float32_t norm = fabsf(e_d) + 1e-3f;
+
+    // PLL-Fehler
+    float32_t e_theta = -e_q / norm;
+
+    // 7) PLL
     const float32_t OMEGA_MAX = 6720.0f;
+
     float32_t omega_u = smo->Kp_pll * e_theta + smo->integ_e;
     float32_t omega_limited = fminf(fmaxf(omega_u, -OMEGA_MAX), OMEGA_MAX);
     smo->omega_hat = omega_limited;
-    
-    // Back-calculation (k_aw ≈ ω_n)
-    const float k_aw = 2.0f * 3.14159265f * 15.0f;
-    smo->integ_e += (smo->Ki_pll * e_theta + (omega_limited - omega_u) * k_aw) * smo->Ts;
-	
-    smo->theta_hat = _wrap_pi(smo->theta_hat + smo->Ts * smo->omega_hat);
-    smo->theta_rad = _wrap_pi(smo->theta_hat + smo->theta_shift);
 
-    // w-Glättung (für Anzeige)
-    smo->omega_hat_f += smo->alpha_omega*(smo->omega_hat - smo->omega_hat_f);
-	PrintVars.we_OBS = smo->omega_hat_f;
-	
-    smo->i_alpha_prev = iAlpha;
-    smo->i_beta_prev  = iBeta;
+    const float32_t k_aw = 2.0f * 3.14159265f * 8.0f;
+    smo->integ_e += (smo->Ki_pll * e_theta +
+                    (omega_limited - omega_u) * k_aw) * smo->Ts;
+
+    // 8) Rotorwinkel integrieren
+    smo->theta_hat = _wrap_pi(smo->theta_hat + smo->Ts * smo->omega_hat);
+
+    // AUSGABE = Rotorwinkel, nicht phi
+    smo->theta_rad = smo->theta_hat;
+
+    // 9) Anzeige glätten
+    smo->omega_hat_f += smo->alpha_omega * (smo->omega_hat - smo->omega_hat_f);
+
+    // 10) Zustände sichern
+    smo->i_alpha_f_prev = smo->i_alpha_f;
+    smo->i_beta_f_prev  = smo->i_beta_f;
 }
 
 static inline float32_t _SMO_GetTheta(const smo_t* smo){ return smo->theta_rad; }
@@ -1312,7 +1392,12 @@ void controller_counter_intr_handler()
 		
 		_SMO_Update(&SMO, ialpha, ibeta, valpha_measured, vbeta_measured);
 		
-		static float32_t th = 0.0;
+		static float32_t th = 0.0f;
+		if (preAlignment.theta_e_rad_final_ready)
+		{
+			th = preAlignment.theta_e_rad_final;
+			preAlignment.theta_e_rad_final_ready = false;
+		}
 		static float32_t we = 0.0;
 		static PI_t d;
 		static PI_t q;
@@ -1322,6 +1407,10 @@ void controller_counter_intr_handler()
 		float32_t c = 0.0;
 		float32_t s = 0.0;
 		static float32_t iq_ref = 0.01;
+		
+		// Testing
+		PrintVars.we_OBS = _SMO_GetOmega(&SMO);
+		PrintVars.th_obs = _SMO_GetTheta(&SMO);
 		
 		if (system_state == SYSTEM_STARTUP_FOC_OPENLOOP)
 		{
@@ -1337,10 +1426,17 @@ void controller_counter_intr_handler()
 		    else
 		    {
 		        _open_loop_step(&vd, &vq, we);
-		        system_state = SYSTEM_RUN_FOC;
-		        init_pi_d(&d, vd);
-		        init_pi_q(&q, vq);
-		        init_pi_speed(&speed);
+
+			    if (foc_type == FOC_SENSORLESS)
+			    {
+			        _SMO_Seed(&SMO, th, we);
+			    }
+			
+			    init_pi_d(&d, vd);
+			    init_pi_q(&q, vq);
+			    init_pi_speed(&speed);
+			
+			    system_state = SYSTEM_RUN_FOC;
 		    }
 		}
 		
@@ -1433,6 +1529,10 @@ void controller_counter_intr_handler()
 		Iq = iq;
 		Vq = vq;
 		Vd = vd;
+		
+		// Testing
+		PrintVars.we_hall = we;
+		PrintVars.th_hall = th;
 		
 		float32_t valpha, vbeta;
 		_inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
@@ -1698,6 +1798,10 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(9U);
 		BLDC_Temp = raw_value_Pot;
 		
+		// Testing
+		//We = (float32_t)Cy_HPPASS_SAR_Result_ChannelRead(10U) /4095.0 * 628.0;
+		
+		
 		I_Bus = adc_meas.idc;
 		V_Bus = adc_meas.vdc;
 		
@@ -1784,7 +1888,7 @@ static void system_fsm_step()
 			    Direction_cw = (Direction_CW != 0U) ? 1U : 0U;
 			
 			    foc_controller_type = (Torque_Controlled != 0U) ? FOC_IQ_CONTROLLED : FOC_SPEED_CONTROLLED;
-			    foc_type = (Sensored != 0U) ? FOC_SENSORLESS : FOC_SENSORED;
+			    foc_type = (Sensored != 0U) ? FOC_SENSORED : FOC_SENSORLESS;
 			
 			    NVIC_EnableIRQ(hall_isr12_config.intrSrc);
 			    NVIC_EnableIRQ(hall_isr3_config.intrSrc);
@@ -1948,8 +2052,6 @@ static void panel_command_step(void)
         return;
     }
 
-    /* Panel -> gewünschte Betriebsarten übernehmen
-       Falls deine Panel-Logik für Sensored invertiert ist, diese Zeile tauschen. */
     foc_controller_type = (Torque_Controlled != 0U) ? FOC_IQ_CONTROLLED : FOC_SPEED_CONTROLLED;
     foc_type = (Sensored != 0U) ? FOC_SENSORED : FOC_SENSORLESS;
 
@@ -2142,16 +2244,51 @@ int main(void)
 
     /* Enable global interrupts */
     __enable_irq();
-	// Test:
-	foc_controller_type = FOC_SPEED_CONTROLLED;
-	foc_type = FOC_SENSORED;
-	Iq_ref = 0.0;
+	
+	/* Test:
+	Enable = 1U;
+	Direction_CW = 0U;
+	FOC = 1U;
+	Torque_Controlled = 0U;
+	Sensored = 1U;
+	*/
+	uint8_t sw1_prev = 1u;
+	uint8_t sw2_prev = 1u;
 	
     for (;;)
     {
 	    panel_command_step();
 		system_fsm_step();
-		ScopeCapture_Task();
+		//ScopeCapture_Task();
+		
+		uint8_t sw1 = (uint8_t)Cy_GPIO_Read(SW1_PORT, SW1_NUM);
+        uint8_t sw2 = (uint8_t)Cy_GPIO_Read(SW2_PORT, SW2_NUM);
+
+        bool sw1_press = (sw1_prev == 1u) && (sw1 == 0u);
+        bool sw2_press = (sw2_prev == 1u) && (sw2 == 0u);
+
+        sw1_prev = sw1;
+        sw2_prev = sw2;
+        
+        if (sw1_press)
+        {
+			Start = 1U;
+		}
+		
+		if (sw2_press)
+		{
+			Start = 0U;
+		}
+		/*
+		char print_Array[17];
+    	float32_t data_Array[4] = {PrintVars.we_hall, PrintVars.we_OBS, PrintVars.th_hall, PrintVars.th_obs};
+    	print_Array[0] = 0xAA;
+    	memcpy(&print_Array[1], data_Array, sizeof(data_Array));
+    	for (int i = 0; i < (int)sizeof(print_Array); i++) 
+    	{ 
+			printf("%c", print_Array[i]); 
+		}
+		*/
     }
 }
 
