@@ -17,9 +17,9 @@
     <DockPanel LastChildFill="True">
         <!-- Menü-Leiste oben -->
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="Back To Setup Window" Click="BackToSetupWindow_Click">
-            </MenuItem>
-            <MenuItem Header="Open Oscilloscope" Click="OpenOscilloscope_Click"/>
+            <MenuItem Header="Back To Setup Window" Click="BackToSetupWindow_Click"/>
+            <!-- Oscilloscope -->
+            <!--<MenuItem Header="Open Oscilloscope" Click="OpenOscilloscope_Click"/>-->
             <MenuItem Header="help" Click="help_Click">
             </MenuItem>
         </Menu>
@@ -667,8 +667,8 @@
                             <ColumnDefinition Width="70"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0" Text="left" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                        <CheckBox x:Name="SwitchDirection" Grid.Column="1" Width="60" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Click="SwitchDirection_Click">
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        <CheckBox x:Name="SwitchDirection" Grid.Column="1" Width="60" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Click="SwitchDirection_Click" Visibility="Collapsed">
                             <CheckBox.Template>
                                 <ControlTemplate TargetType="CheckBox">
                                     <Grid Width="60" Height="30">
@@ -683,20 +683,22 @@
                                 </ControlTemplate>
                             </CheckBox.Template>
                         </CheckBox>
-                        <TextBlock Grid.Column="2" Text="right" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        <TextBlock Grid.Column="2" Text="" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                     </Grid>
 
 
                     <!-- Kommutierung Sensored/Sensorless -->
                     <Grid Margin="0,5,0,5">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="70"/>
-                            <ColumnDefinition Width="70"/>
+                            <ColumnDefinition Width="49.639"/>
+                            <ColumnDefinition Width="20.361"/>
+                            <ColumnDefinition Width="41.219"/>
+                            <ColumnDefinition Width="28.781"/>
                             <ColumnDefinition Width="70"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0" Text="sensored" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                        <CheckBox x:Name="SwitchSensor" Grid.Column="1" Width="60" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Click="SwitchSensor_Click">
+                        <TextBlock Grid.Column="0" Text="sensorless" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.ColumnSpan="3" Width="69"/>
+                        <CheckBox x:Name="SwitchSensor" Grid.Column="2" Width="60" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" Click="SwitchSensor_Click" Grid.ColumnSpan="2">
                             <CheckBox.Template>
                                 <ControlTemplate TargetType="CheckBox">
                                     <Grid Width="60" Height="30">
@@ -711,7 +713,7 @@
                                 </ControlTemplate>
                             </CheckBox.Template>
                         </CheckBox>
-                        <TextBlock Grid.Column="2" Text="sensorless" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        <TextBlock Grid.Column="4" Text="sensored" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                     </Grid>
 
                     <!--System State Log-->
@@ -855,7 +857,7 @@
                     <Slider x:Name="sldChartWindow"
                 Grid.Column="1"
                 Height="28"
-                Minimum="0.05"
+                Minimum="1.0"
                 Maximum="10"
                 Value="10"
                 SmallChange="0.05"
@@ -887,7 +889,7 @@
 
             <Border x:Name="ConnectionOverlay"
             Background="#CC111111"
-            Visibility="Visible"
+            Visibility="Hidden"
             Panel.ZIndex="999">
                 <StackPanel HorizontalAlignment="Center"
                     VerticalAlignment="Center"

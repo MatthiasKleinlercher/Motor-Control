@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace MotorPanelV2.Views
@@ -20,6 +21,8 @@ namespace MotorPanelV2.Views
         private readonly MotorPanelViewModel _vm;
         private readonly DispatcherTimer _uiTimer = new();
         private readonly System.Diagnostics.Stopwatch _sw = new();
+
+        private uint? _lastSystemState;
 
         public MotorPanelBlock(MotorPollingService service)
         {
@@ -47,6 +50,7 @@ namespace MotorPanelV2.Views
             catch (Exception ex)
             {
                 ShowConnectionOverlay(ex.Message);
+                LogEvent("Connection error: " + ex.Message);
             }
         }
 
@@ -80,6 +84,8 @@ namespace MotorPanelV2.Views
             _vm.TrimCharts(_chartWindowSeconds);
 
             DutycycleChart.InvalidateVisual();
+
+            ApplySystemState(_vm.Snapshot.SystemState);
         }
 
         private async void BtnApplyTarget_Click(object sender, RoutedEventArgs e)
@@ -87,7 +93,10 @@ namespace MotorPanelV2.Views
             try
             {
                 if (float.TryParse(txtbTargetSpeed.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var speed))
+                {
                     await _vm.SetSpeedReferenceAsync(speed);
+                    LogEvent($"target speed written = {speed}");
+                }
             }
             catch (Exception ex)
             {
@@ -120,11 +129,19 @@ namespace MotorPanelV2.Views
                             MessageBoxImage.Information);
         }
 
-        private async void SwitchStartStop_Click(object sender, RoutedEventArgs e) =>
-            await _vm.SetStartAsync(SwitchStartStop.IsChecked == true);
+        private async void SwitchStartStop_Click(object sender, RoutedEventArgs e)
+        {
+            bool on = SwitchStartStop.IsChecked == true;
+            await _vm.SetStartAsync(on);
+            LogEvent(on ? "Start = 1" : "Start = 0");
+        }
 
-        private async void SwitchDirection_Click(object sender, RoutedEventArgs e) =>
-            await _vm.SetDirectionAsync(SwitchDirection.IsChecked == true);
+        private async void SwitchDirection_Click(object sender, RoutedEventArgs e)
+        {
+            bool cw = SwitchDirection.IsChecked == true;
+            await _vm.SetDirectionAsync(cw);
+            LogEvent(cw ? "Direction_CW = 1" : "Direction_CW = 0");
+        }
 
         private void OpenOscilloscope_Click(object sender, RoutedEventArgs e)
         {
@@ -159,5 +176,74 @@ namespace MotorPanelV2.Views
         {
             ConnectionOverlay.Visibility = Visibility.Collapsed;
         }
+
+        private void LogEvent(string message)
+        {
+            string timestamp = DateTime.Now.ToString("HH:mm:ss");
+            string logEntry = $"[{timestamp}] {message}";
+
+            EventLogListBox.Items.Insert(0, logEntry);
+
+            if (EventLogListBox.Items.Count > 200)
+                EventLogListBox.Items.RemoveAt(EventLogListBox.Items.Count - 1);
+
+            EventLogListBox.ScrollIntoView(EventLogListBox.Items[0]);
+        }
+
+        private void UpdateCurrentSystemState(uint state)
+        {
+            string timestamp = DateTime.Now.ToString("HH:mm:ss");
+            string stateName = GetSystemStateName(state);
+            string entry = $"[{timestamp}] {stateName} ({state})";
+
+            SystemSateLogListBox.Items.Clear();
+            SystemSateLogListBox.Items.Add(entry);
+        }
+
+        private void ApplySystemState(uint state)
+        {
+            UpdateCurrentSystemState(state);
+
+            if (_lastSystemState != state)
+            {
+                _lastSystemState = state;
+                LogEvent($"system_state changed -> {GetSystemStateName(state)} ({state})");
+            }
+
+            TxtSystemState.Text = $"{GetSystemStateName(state)} ({state})";
+
+            bool isFault = state == 14;
+            bool isTransition = state is 1 or 2 or 4 or 5 or 7 or 8 or 9 or 11 or 12 or 13;
+
+            LedError.Fill = isFault ? Brushes.Red : Brushes.WhiteSmoke;
+            LedWarning.Fill = (!isFault && isTransition) ? Brushes.Orange : Brushes.WhiteSmoke;
+
+            if (isFault)
+                TxtSystemState.Foreground = Brushes.Red;
+            else if (isTransition)
+                TxtSystemState.Foreground = Brushes.DarkOrange;
+            else
+                TxtSystemState.Foreground = Brushes.DarkGreen;
+        }
+
+        private static string GetSystemStateName(uint state) => state switch
+        {
+            0 => "SYSTEM_OFF",
+            1 => "SYSTEM_INIT",
+            2 => "SYSTEM_ENABLE",
+            3 => "SYSTEM_READY",
+            4 => "SYSTEM_STARTUP_FOC_PREALIGN",
+            5 => "SYSTEM_STARTUP_FOC_OPENLOOP",
+            6 => "SYSTEM_RUN_FOC",
+            7 => "SYSTEM_SHUTDOWN_FOC_CMD",
+            8 => "SYSTEM_SHUTDOWN_FOC",
+            9 => "SYSTEM_STARTUP_BLOCK",
+            10 => "SYSTEM_RUN_BLOCK",
+            11 => "SYSTEM_SHUTDOWN_BLOCK_CMD",
+            12 => "SYSTEM_SHUTDOWN_BLOCK",
+            13 => "SYSTEM_DISABLE",
+            14 => "SYSTEM_FAULT",
+            _ => "UNKNOWN"
+        };
     }
 }

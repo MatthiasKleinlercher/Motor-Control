@@ -116,7 +116,6 @@ namespace MotorPanelV2.Services
                 }
                 catch
                 {
-                    // Ignorieren
                 }
             }
         }

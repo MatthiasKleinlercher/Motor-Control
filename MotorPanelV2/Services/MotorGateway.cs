@@ -99,8 +99,8 @@ namespace MotorPanelV2.Services
                     IsConnected = true,
                     StatusMessage = "Connected",
 
-                    WeRef = ReadFloat(block, AppSymbols.WeRef),
-                    We = ReadFloat(block, AppSymbols.We),
+                    WeRef = ReadFloat(block, AppSymbols.WeRef) * (float)2.3873,
+                    We = ReadFloat(block, AppSymbols.We) * (float)2.3873,
                     IqRef = ReadFloat(block, AppSymbols.IqRef),
                     Iq = ReadFloat(block, AppSymbols.Iq),
                     Id = ReadFloat(block, AppSymbols.Id),

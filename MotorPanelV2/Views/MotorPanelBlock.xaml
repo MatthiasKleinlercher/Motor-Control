@@ -16,7 +16,8 @@
     <DockPanel LastChildFill="True">
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Back To Setup Window" Click="BackToSetupWindow_Click"/>
-            <MenuItem Header="Open Oscilloscope" Click="OpenOscilloscope_Click"/>
+            <!-- Oscilloscope -->
+            <!--<MenuItem Header="Open Oscilloscope" Click="OpenOscilloscope_Click"/>-->
             <MenuItem Header="info" Click="info_Click"/>
         </Menu>
 
@@ -292,7 +293,7 @@
                     <Slider x:Name="sldChartWindowBlock"
                             Grid.Column="1"
                             Height="28"
-                            Minimum="0.25"
+                            Minimum="1.0"
                             Maximum="10"
                             Value="10"
                             SmallChange="0.25"
@@ -702,7 +703,7 @@
             <!-- Connection Overlay -->
             <Border x:Name="ConnectionOverlay"
                     Background="#CC111111"
-                    Visibility="Visible"
+                    Visibility="Hidden"
                     Panel.ZIndex="999" Margin="0,0,0,114" Grid.RowSpan="3">
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center"

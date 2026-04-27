@@ -125,6 +125,7 @@ typedef struct { float32_t alpha, beta; } ab_t;
 typedef struct { float32_t d, q; } dq_t;
 
 // states of pre alignment
+/*
 typedef enum {INJ_IDLE, INJ_NEXT, INJ_ON, INJ_OFF, INJ_DONE} inj_state_t;
 typedef struct
 {
@@ -145,6 +146,55 @@ typedef struct
     
     volatile float32_t theta_e_rad_final;
     volatile bool theta_e_rad_final_ready;
+
+} prealign_t;
+*/
+typedef enum
+{
+    PA_IDLE = 0,
+    PA_NEXT,
+    PA_ON,
+    PA_OFF,
+    PA_STAGE_DONE,
+    PA_DONE,
+    PA_ERROR
+} prealign_state_t;
+
+typedef struct
+{
+    float32_t Ts_s;
+    float32_t tau_s;
+
+    float32_t m_coarse;
+    float32_t m_fine;
+    float32_t m_polarity;
+
+    uint16_t on_cycles;
+    uint16_t off_cycles;
+    uint16_t blank_cycles;
+
+    uint8_t stage;
+    uint8_t idx;
+    uint8_t theta_count;
+
+    float32_t theta_list[16];
+    float32_t response[16];
+
+    float32_t theta_best_rad;
+    float32_t theta_final_rad;
+
+    bool final_ready;
+    bool active;
+
+    prealign_state_t state;
+
+    uint16_t cnt;
+    float32_t i_peak;
+    float32_t i_sum;
+    uint16_t i_samples;
+
+    float32_t inj_theta_now;
+    float32_t inj_m_now;
 
 } prealign_t;
 
@@ -184,10 +234,12 @@ typedef struct
 	float32_t ebeta_f; //LPF-Zustand beta
 	
 	float32_t i_alpha_f, i_beta_f;
+	float32_t u_alpha_f, u_beta_f;
 	float32_t i_alpha_f_prev, i_beta_f_prev;
 	float32_t di_alpha_f, di_beta_f;
 	float32_t alpha_i, alpha_di;
-	
+	float32_t phase_err;
+	float32_t e_mag;
 	
 	// ---- Vorherige Werte ----
 	float32_t i_alpha_prev;
@@ -207,15 +259,167 @@ typedef struct
 	float32_t alpha_omega;
 	int8_t direction;
 	float32_t theta_shift;
+	float32_t theta_emf_dbg;
 } smo_t;
 smo_t SMO;
+
+typedef struct
+{
+    /* ===== Parameter ===== */
+    float32_t Ts;               /* Abtastzeit [s] */
+    float32_t Rs;               /* Statorwiderstand [Ohm] */
+    float32_t L_est;            /* Induktivität für Flusskorrektur [H], meist Lq oder Ls */
+    float32_t obs_leak_rad;     /* Leak des Flussbeobachters [rad/s] */
+
+    float32_t pll_zeta;         /* Dämpfung der PLL */
+    float32_t pll_bw_rad;       /* natürliche Kreisfreq. der PLL [rad/s] */
+    float32_t kp;               /* PLL-Kp */
+    float32_t ki;               /* PLL-Ki */
+
+    float32_t max_omega;        /* maximale elektrische Kreisfrequenz [rad/s] */
+    float32_t max_integrator;   /* Begrenzung Integrator */
+    float32_t min_flux;         /* Schutz gegen Division durch 0 */
+
+    /* ===== Zustände ===== */
+    float32_t flux_alpha;       /* geschätzter Statorfluss alpha */
+    float32_t flux_beta;        /* geschätzter Statorfluss beta */
+
+    float32_t flux_r_alpha;     /* geschätzter Rotorfluss alpha */
+    float32_t flux_r_beta;      /* geschätzter Rotorfluss beta */
+
+    float32_t flux_d;           /* d-Komponente des Rotorflusses */
+    float32_t flux_q;           /* q-Komponente des Rotorflusses */
+
+    float32_t error;            /* normierter PLL-Fehler */
+    float32_t integrator;       /* Integratorzustand der PLL */
+
+    float32_t theta;            /* geschätzter elektrischer Winkel [rad] */
+    float32_t omega;            /* geschätzte elektrische Kreisfrequenz [rad/s] */
+
+    uint8_t initialized;    /* optionale Initialisierung */
+    
+    float32_t theta_out;
+    float32_t omega_out;
+} mc_pll_t;
+
+/* Sensorless range in electrical rad/s */
+#define SL_OMEGA_MIN_RAD_PER_SEC   (200.0f)
+#define SL_OMEGA_MAX_RAD_PER_SEC   (628.0f)
+/*
+/* Flux observer leakage frequency.*/
+#define SL_FLUX_LEAK_HZ            (3.0f)
+
+ /* PLL bandwidth */
+#define SL_PLL_BW_HZ               (15.0f)
+
+ /* PLL damping */
+#define SL_PLL_ZETA                (1.0f)
+
+ /* Estimated speed output low-pass*/
+#define SL_OMEGA_LPF_HZ            (80.0f)
+
+/* Minimum rotor flux magnitude for valid angle */
+#define SL_MIN_FLUX_WB             (1.0e-6f)
+
+typedef struct
+{
+    /* Motor parameters */
+    float32_t rs_ohm;             /* Phase resistance [Ohm] */
+    float32_t ls_h;               /* Phase inductance [H] */
+    float32_t ts;                 /* Observer sample time [s] */
+
+    /* Flux observer parameters */
+    float32_t leak_hz;            /* Leakage frequency [Hz] */
+    float32_t leak_rad;           /* Leakage angular frequency [rad/s] */
+    float32_t leak_a;             /* Exact discrete leakage factor */
+    float32_t leak_b;             /* Exact discrete input factor */
+
+    /* PLL parameters */
+    float32_t pll_bw_hz;          /* PLL bandwidth [Hz] */
+    float32_t pll_zeta;           /* PLL damping */
+    float32_t pll_kp;             /* PLL proportional gain */
+    float32_t pll_ki;             /* PLL integral gain */
+
+    /* Speed filter */
+    float32_t omega_lpf_a;        /* Low-pass coefficient for omega_lpf */
+
+    /* Stator flux states */
+    float32_t psi_s_alpha;        /* Estimated stator flux alpha [Wb] */
+    float32_t psi_s_beta;         /* Estimated stator flux beta [Wb] */
+
+    /* Rotor flux estimate */
+    float32_t psi_r_alpha;        /* Estimated rotor flux alpha [Wb] */
+    float32_t psi_r_beta;         /* Estimated rotor flux beta [Wb] */
+    float32_t psi_r_mag;          /* Estimated rotor flux magnitude [Wb] */
+
+    /* Raw angle from flux observer */
+    float32_t theta_raw;          /* Raw electrical rotor angle [rad] */
+    float32_t theta_comp;         /* Phase-compensated raw angle [rad] */
+
+    /* PLL states */
+    float32_t theta;              /* Estimated electrical rotor angle [rad] */
+    float32_t omega;              /* Estimated electrical rotor speed [rad/s] */
+    float32_t omega_lpf;          /* Filtered speed for monitoring/control [rad/s] */
+    float32_t pll_integrator;     /* PLL integrator state [rad/s] */
+    float32_t pll_error;          /* Last PLL angle error [rad] */
+
+    /* Validity information */
+    bool valid;                   /* true if observer signal is plausible */
+    bool initialized;             /* true after init */
+} SensorlessObserver_t;
+
+//Block
+#define BLOCK_START_TARGET_WE        (200.0f)     // elektrische rad/s
+#define BLOCK_START_DIR              (+1)         //
+
+#define BLOCK_START_KICK_DUTY        (0.15f)      // Start-Duty für die erste Runde
+#define BLOCK_START_KICK_DUTY_MAX    (0.25f)
+#define BLOCK_START_KICK_DUTY_STEP   (0.02f)
+
+#define BLOCK_START_RAMP_MAX_DUTY    (0.3f)
+#define BLOCK_START_RAMP_TIME_S      (1.20f)
+
+#define BLOCK_START_HOLD_TICKS       ((uint16_t)((0.060f / CONTROLLER_INTERRUPT_TIME) + 0.5f))
+#define BLOCK_START_STEP_TICKS       ((uint16_t)((0.030f / CONTROLLER_INTERRUPT_TIME) + 0.5f))
+#define BLOCK_START_STALL_TICKS      ((uint16_t)((0.180f / CONTROLLER_INTERRUPT_TIME) + 0.5f))
+
+#define BLOCK_START_MIN_HALL_EDGES   (2u)
+
+#define BLOCK_START_RAMP_STEP        ((BLOCK_START_RAMP_MAX_DUTY - BLOCK_START_KICK_DUTY) / \
+                                      (BLOCK_START_RAMP_TIME_S / CONTROLLER_INTERRUPT_TIME))
+
+typedef enum
+{
+    BLOCK_START_IDLE = 0,
+    BLOCK_START_HOLD,
+    BLOCK_START_FORCE_ONE_REV,
+    BLOCK_START_RAMP_HALL
+} block_start_state_t;
+
+typedef struct
+{
+    block_start_state_t state;
+
+    uint8_t cmd_idx;
+    uint8_t steps_done;
+
+    uint16_t tick;
+
+    uint32_t edge_start;
+    uint32_t edge_last;
+
+    float32_t duty;
+
+} block_start_t;
+
+static block_start_t block_start;
 
 // Hall measurmente
 typedef struct
 {
     volatile uint8_t   lut_idx;    
     volatile uint8_t   prev_lut_idx;
-    volatile int8_t    direction;      // +1 = math. pos / -1 = math. negative / 0
+    volatile uint32_t edge_count;
     
     volatile uint32_t  prev_Count;
     volatile bool	   overflow;
@@ -279,13 +483,17 @@ enum {
 #define C                                   2
 
 //Controller Interrupt Time
-#define CONTROLLER_INTERRUPT_TIME 0.001  // 1 ms
+#define CONTROLLER_INTERRUPT_TIME 0.00032  // 320 µs
 
 // Voltage supoply
 #define VDD 36.0f
 
 // Rated Current
 #define Ir 35.0f
+
+// MotorValues
+#define RS 0.035f
+#define LS 0.000086f
 
 //Communication
 #define DBG_STARTBYTE   (0xAAu)
@@ -307,6 +515,10 @@ typedef struct
 	float32_t th_hall;
 	float32_t vd;
 	float32_t vq;
+	float32_t valpha;
+	float32_t vbeta;
+	float32_t ialpha;
+	float32_t ibeta;
 	float32_t iq_ref;
 	float32_t Duty;
 	uint32_t PCB_TEMP;
@@ -325,18 +537,17 @@ typedef struct
 
 // ===== Control selection / FSM requests =====
 typedef enum {	SYSTEM_OFF, SYSTEM_INIT, SYSTEM_ENABLE, SYSTEM_READY, 
-				SYSTEM_STARTUP_FOC_PREALIGN, SYSTEM_STARTUP_FOC_OPENLOOP, SYSTEM_RUN_FOC, SYSTEM_SHUTDOWN_FOC_CMD, SYSTEM_SHUTDOWN_FOC,
-				SYSTEM_STARTUP_BLOCK, SYSTEM_RUN_BLOCK, SYSTEM_SHUTDOWN_BLOCK_CMD, SYSTEM_SHUTDOWN_BLOCK, 
+				SYSTEM_STARTUP_FOC_PREALIGN, SYSTEM_FOC_INIT, SYSTEM_STARTUP_FOC_OPENLOOP, SYSTEM_RUN_FOC, SYSTEM_SHUTDOWN_FOC_CMD, SYSTEM_SHUTDOWN_FOC,
+				SYSTEM_TURN_BLOCK, SYSTEM_STARTUP_BLOCK, SYSTEM_RUN_FOC_TO_BLOCK,SYSTEM_RUN_BLOCK, SYSTEM_SHUTDOWN_BLOCK_CMD, SYSTEM_SHUTDOWN_BLOCK, 
 				SYSTEM_DISABLE, SYSTEM_FAULT} system_state_t;
 volatile system_state_t system_state = SYSTEM_INIT;
 
 typedef enum {	FOC_SENSORED, FOC_SENSORLESS} foc_type_t;
 volatile foc_type_t foc_type = FOC_SENSORED;
+volatile bool foc_type_changed_flag = false;
 
 typedef enum {	FOC_IQ_CONTROLLED, FOC_SPEED_CONTROLLED} foc_controller_type_t;
 volatile foc_controller_type_t foc_controller_type = FOC_SPEED_CONTROLLED;
-
-volatile uint8_t Direction_cw = 0U; //CCW == 1U; CW == 0U;
 
 typedef enum {	ENABLE_SYSTEM,
 				DISABLE_SYSTEM,
@@ -383,6 +594,10 @@ volatile float32_t last_imag = 0.0f;       // ADC-ISR writes values in Peak
 
 // Hall measurement
 static hall_meas_t hall_values = {};
+
+// PLL
+static mc_pll_t mc_pll;
+static SensorlessObserver_t sl_obs;
 
 // Block
 const uint8_t hall_to_lut[8] =
@@ -437,7 +652,6 @@ volatile float32_t Ia = 0.0;
 volatile float32_t Ib = 0.0;
 volatile float32_t Ic = 0.0;
 volatile uint8_t Enable = 0U;
-volatile uint8_t Direction_CW = 0U;
 volatile uint8_t FOC = 0U;
 volatile uint8_t Torque_Controlled = 0U;
 volatile uint8_t Start = 0U;
@@ -445,6 +659,9 @@ volatile uint8_t Sensored = 0U;
 
 // Test Vars
 volatile Print_t PrintVars;
+volatile float32_t ALPHA = 0.0f;
+volatile float32_t BETA = 0.0f;
+volatile bool kp_on = true;
 /*******************************************************************************
 * Functions
 *******************************************************************************/
@@ -471,15 +688,21 @@ static inline void _prepare_six_around(prealign_t *p, float32_t theta0, float32_
 static inline void _prepare_polarity(prealign_t *p, float32_t theta0);
 static inline void _prealign_start(void);
 static inline void _prealign_step_pwm(void);
+float32_t Prealign_GetThetaRad(const prealign_t *pa);
 static inline float32_t _DEG2RAD_F(float32_t x);
 static inline void _svpwm(float32_t Va, float32_t Vb, float32_t Vc, float32_t overmod);
 void set_PWM(TCPWM_Type* hw, uint32_t num, uint8_t phase, int16_t lut_array[LUT_SIZE][3],uint8_t lut_idx, float32_t duty);
 static inline float32_t _sat(float32_t x, float32_t min, float32_t max);
-void SMO_Init(smo_t *smo);
-static inline void _SMO_Update(smo_t *smo, float32_t iAlpha, float32_t iBeta, float32_t vAlpha, float32_t vBeta);
-static inline float32_t _SMO_GetTheta(const smo_t* smo);
-static inline float32_t _SMO_GetOmega(const smo_t* smo);
-static inline float32_t _SMO_GetSpeed(const smo_t* smo);
+void SMO_Init(smo_t *smo, PI_t *pll);
+static inline void _SMO_Update(smo_t *smo, PI_t *pll, float32_t iAlpha, float32_t iBeta, float32_t vAlpha, float32_t vBeta);
+void init_pi_smo(PI_t *s);
+//static inline float32_t _SMO_GetTheta(const smo_t* smo);
+//static inline float32_t _SMO_GetOmega(const smo_t* smo);
+//static inline float32_t _SMO_GetSpeed(const smo_t* smo);
+static inline void _mc_pll_reset(mc_pll_t *pll, float32_t theta_init, float32_t omega_init);
+static inline void _mc_pll_init(mc_pll_t *pll, float32_t Ts, float32_t Rs, float32_t L_est, float32_t observer_leak_hz, float32_t pll_bw_hz, float32_t pll_zeta, float32_t max_omega_elec);
+static inline void _mc_pll_update(mc_pll_t *pll, float32_t u_alpha, float32_t u_beta, float32_t i_alpha, float32_t i_beta);
+static inline void _mc_pll_seed(mc_pll_t *pll, float32_t theta_e, float32_t omega_e);
 static inline float32_t _pi_controller_step(PI_t *c, float32_t setpoint, float32_t measurement);
 void init_pi_d(PI_t *d, float32_t vd);
 void init_pi_q(PI_t *q, float32_t vq);
@@ -497,7 +720,7 @@ static inline float32_t _HALL_get_theta(const hall_meas_t* h);
 static inline float32_t _HALL_get_we(hall_meas_t* hall);
 static void init_pi_block_speed(PI_t *s);
 static void system_fsm_step();
-static inline void _Block(float32_t Duty, uint8_t lut_idx, bool direction_is_math_pos);
+static inline void _Block(float32_t Duty, uint8_t lut_idx);
 static inline void foc_switch_ctrl_methode();
 void sevSw_on();
 void sevSw_off();
@@ -505,6 +728,21 @@ static inline bool _is_foc_active(system_state_t st);
 static inline bool _is_block_active(system_state_t st);
 static void panel_command_step(void);
 static void panel_command_step(void);
+static inline uint8_t _block_step_idx(uint8_t idx, int8_t dir);
+static inline void _BlockStartup_Begin(block_start_t *bs, uint8_t start_idx, uint32_t edge_count);
+static inline bool _BlockStartup_Step(block_start_t *bs,
+                                      hall_meas_t *hall,
+                                      PI_t *speed_pi,
+                                      float32_t *duty_out,
+                                      float32_t *we_out);
+                                      
+static inline uint8_t _block_step_idx(uint8_t idx, int8_t dir);
+static inline void _BlockStartup_Begin(block_start_t *bs, uint8_t start_idx, uint32_t edge_count);
+static inline bool _BlockStartup_Step(block_start_t *bs,
+                                      hall_meas_t *hall,
+                                      PI_t *speed_pi,
+                                      float32_t *duty_out,
+                                      float32_t *we_out);                                      
 /*******************************************************************************
 * Function Definitions
 *******************************************************************************/
@@ -717,9 +955,9 @@ static inline void _svpwm(float32_t Va, float32_t Vb, float32_t Vc, float32_t ov
 * -
 *******************************************************************************/
 
-static inline void _Block(float32_t Duty, uint8_t lut_idx, bool CounterClockwise)
+static inline void _Block(float32_t duty, uint8_t lut_idx)
 {	
-	/*
+/*
 	static int16_t cclut[LUT_SIZE][3] =
 	{
 		{ HIGH, LOW,  OFF },
@@ -749,7 +987,7 @@ static inline void _Block(float32_t Duty, uint8_t lut_idx, bool CounterClockwise
 	    { HIGH, LOW, HIGH }, 
 	    { HIGH, LOW, LOW }  
 	};
-
+	
 	static int16_t cclut[LUT_SIZE][3] = 
 	{
 		{HIGH, LOW, HIGH},
@@ -760,18 +998,10 @@ static inline void _Block(float32_t Duty, uint8_t lut_idx, bool CounterClockwise
 		{LOW, LOW,  HIGH}
 	};
 	
-	if (CounterClockwise == true)
-	{
-		set_PWM(PWM_Counter_U_HW, PWM_Counter_U_NUM, A, cclut, lut_idx, Duty);
-		set_PWM(PWM_Counter_V_HW, PWM_Counter_V_NUM, B, cclut, lut_idx, Duty);
-		set_PWM(PWM_Counter_W_HW, PWM_Counter_W_NUM, C, cclut, lut_idx, Duty);
-	}
-	else 
-	{
-		set_PWM(PWM_Counter_U_HW, PWM_Counter_U_NUM, A, lut, lut_idx, Duty);
-		set_PWM(PWM_Counter_V_HW, PWM_Counter_V_NUM, B, lut, lut_idx, Duty);
-		set_PWM(PWM_Counter_W_HW, PWM_Counter_W_NUM, C, lut, lut_idx, Duty);
-	}
+	set_PWM(PWM_Counter_U_HW, PWM_Counter_U_NUM, A, lut, lut_idx, duty);
+	set_PWM(PWM_Counter_V_HW, PWM_Counter_V_NUM, B, lut, lut_idx, duty);
+	set_PWM(PWM_Counter_W_HW, PWM_Counter_W_NUM, C, lut, lut_idx, duty);
+
 }
 
 void set_PWM(TCPWM_Type* hw, uint32_t num, uint8_t phase, int16_t lut_array[LUT_SIZE][3],uint8_t lut_idx, float32_t duty)
@@ -825,6 +1055,7 @@ static inline void _apply_vector_rad(float32_t theta_rad, float32_t m)
 
 * Functions for pre Alignement
 *******************************************************************************/
+/*
 static inline void _prepare_coarse(prealign_t *p)
 {
     // 12 angle: 0..330° with 30°- steps (π/6)
@@ -833,7 +1064,7 @@ static inline void _prepare_coarse(prealign_t *p)
 
     for (int i = 0; i < 12; i++)
     {
-        float32_t th = (float32_t)i * (PI/6.0f);  // 30°
+        float32_t th = (float32_t)i * (PI/6.0f);  
         p->theta_list[i] = _wrap_pi(th);
         p->peaks[i] = 0.0f;
     }
@@ -860,6 +1091,7 @@ static inline void _prepare_polarity(prealign_t *p, float32_t theta0)
     p->theta_list[1] = _wrap_pi(theta0 + PI);
     p->peaks[0] = p->peaks[1] = 0.0f;
 }
+*/
 /******************************************************************************/
 
 /*******************************************************************************
@@ -948,6 +1180,44 @@ void safety_intr_handler()
 
 * 
 *******************************************************************************/
+
+static inline void _SMO_Seed(smo_t *smo, float32_t theta_e, float32_t omega_e)
+{
+    theta_e = _wrap_pi(theta_e);
+	
+	smo->theta_hat   = theta_e - smo->theta_shift;
+    smo->theta_rad   = theta_e;
+
+    smo->omega_hat   = omega_e;
+    smo->omega_hat_f = omega_e;
+
+    // PLL-Integrator auf aktuelle elektrische Frequenz vorladen
+    smo->integ_e     = omega_e;
+
+}
+
+static inline void _SMO_SeedFromFOCAngle(smo_t *smo, float32_t theta_foc, float32_t omega_e)
+{
+    theta_foc = _wrap_pi(theta_foc);
+
+    /*
+     * Weil _SMO_GetTheta() später theta_hat + theta_shift zurückgibt,
+     * muss theta_hat so gesetzt werden, dass direkt nach dem Seed gilt:
+     *
+     * theta_rad == theta_foc
+     */
+    smo->theta_hat = _wrap_pi(theta_foc + smo->theta_shift);
+    smo->theta_rad = theta_foc;
+
+    smo->omega_hat   = omega_e;
+    smo->omega_hat_f = omega_e;
+
+    smo->integ_e = omega_e;
+
+    smo->i_alpha_prev = 0.0f;
+    smo->i_beta_prev  = 0.0f;
+}
+
 static inline void foc_switch_ctrl_methode()
 {
     if (foc_type == FOC_SENSORLESS)
@@ -959,35 +1229,17 @@ static inline void foc_switch_ctrl_methode()
         float32_t th_h = _HALL_get_theta(&hall_values);
         float32_t we_h = _HALL_get_we(&hall_values);
 
-        __disable_irq();
         SMO.theta_hat   = _wrap_pi(th_h);
-		SMO.theta_rad   = _wrap_pi(th_h);
-		SMO.omega_hat   = we_h;
-		SMO.omega_hat_f = we_h;
-		SMO.integ_e     = we_h;
-		SMO.theta_shift = atanf(fabsf(we_h) / SMO.w_e0_emf);
-        __enable_irq();
+        SMO.theta_rad   = _wrap_pi(th_h);
+        SMO.omega_hat   = we_h;
+        SMO.omega_hat_f = we_h;
+        SMO.integ_e     = we_h;
+        SMO.theta_shift = 0.87;
 
         foc_type = FOC_SENSORLESS;
     }
 }
 
-static inline void _SMO_Seed(smo_t *smo, float32_t theta_e, float32_t omega_e)
-{
-    theta_e = _wrap_pi(theta_e);
-
-    smo->theta_hat   = theta_e;
-    smo->theta_rad   = theta_e;
-
-    smo->omega_hat   = omega_e;
-    smo->omega_hat_f = omega_e;
-
-    // PLL-Integrator auf aktuelle elektrische Frequenz vorladen
-    smo->integ_e     = omega_e;
-
-    // aktuelle LPF-Phasenkompensation passend zur Seed-Geschwindigkeit
-    smo->theta_shift = atanf(fabsf(omega_e) / smo->w_e0_emf);
-}
 /******************************************************************************/
 
 /*******************************************************************************
@@ -999,143 +1251,148 @@ static inline void _SMO_Seed(smo_t *smo, float32_t theta_e, float32_t omega_e)
 				 
 * All function for Slidemode Observer to calc. the rotor angle
 *******************************************************************************/
-void SMO_Init(smo_t *smo)
+
+void SMO_Init(smo_t *smo, PI_t *pll)
 {
-    smo->R = 0.035f;
-    smo->L = 0.000086f;
+	smo->R = RS;
+    smo->L = LS;
     smo->Ts = CONTROLLER_INTERRUPT_TIME;
-    smo->fs = 1.0f / CONTROLLER_INTERRUPT_TIME;
-
-    smo->p  = 2.0f;
-
-    smo->ealpha_f = 0.0f;
-    smo->ebeta_f  = 0.0f;
-
-    smo->i_alpha_prev = 0.0f;
-    smo->i_beta_prev  = 0.0f;
-    smo->theta_prev   = 0.0f;
-
+    smo->fs = 1.0/CONTROLLER_INTERRUPT_TIME;
+    smo->p  = 1.0;
+    
+    smo->ealpha_f = 0.0f;  smo->ebeta_f = 0.0f;
+    smo->i_alpha_prev = 0.0f;  smo->i_beta_prev = 0.0f;
+    smo->theta_prev = 0.0f;
+    
+    // PLL-Startwerte (z.B. aus deinem Open-Loop)
     smo->theta_hat = 0.0f;
     smo->omega_hat = 0.0f;
     smo->integ_e   = 0.0f;
 
-    const float32_t w_pll = 2.0f * 3.14159265f * 8.0f;
-    smo->Kp_pll = 1.4f * w_pll;
-    smo->Ki_pll = w_pll * w_pll;
-
-    smo->theta_emf_raw = 0.0f;
-
-    smo->w_e0_emf = 2.0f * 3.14159265f * 80.0f;
-    smo->alpha_emf = 1.0f - expf(-smo->w_e0_emf * smo->Ts);
-    if (smo->alpha_emf > 1.0f) smo->alpha_emf = 1.0f;
-    if (smo->alpha_emf < 0.0f) smo->alpha_emf = 0.0f;
-
-    smo->theta_rad = 0.0f;
-    smo->w_rad_s   = 0.0f;
-
-    const float32_t w_omega = 2.0f * 3.14159265f * 8.0f;
-    smo->alpha_omega = 1.0f - expf(-w_omega * smo->Ts);
-
-    const float32_t w_i  = 2.0f * 3.14159265f * 300.0f;
-    const float32_t w_di = 2.0f * 3.14159265f * 200.0f;
-
-    smo->alpha_i  = 1.0f - expf(-w_i  * smo->Ts);
-    smo->alpha_di = 1.0f - expf(-w_di * smo->Ts);
-
-    smo->i_alpha_f = 0.0f;
-    smo->i_beta_f  = 0.0f;
-    smo->i_alpha_f_prev = 0.0f;
-    smo->i_beta_f_prev  = 0.0f;
-    smo->di_alpha_f = 0.0f;
-    smo->di_beta_f  = 0.0f;
-
+    float w_pll = TWO_PI * 5.35;
+    SMO.Kp_pll = 0.56 * w_pll;
+    SMO.Ki_pll = (w_pll*w_pll);
+    SMO.theta_emf_raw = 0.0f;
+    
+    SMO.w_e0_emf = w_pll * 20.0;
+    SMO.alpha_emf = 1.0f - expf(-SMO.w_e0_emf * CONTROLLER_INTERRUPT_TIME);
+    if (SMO.alpha_emf > 1.0f) SMO.alpha_emf = 1.0f;
+    if (SMO.alpha_emf < 0.0f) SMO.alpha_emf = 0.0f;
+    
+    smo->theta_rad = 0.0;
+    smo->w_rad_s = 0.0f;
+    
+    smo->alpha_omega = 0.0613;
+    
+    smo->i_alpha_f = 0.0;
+	smo->i_beta_f = 0.0;
+    
     smo->omega_hat_f = 0.0f;
-    smo->theta_shift = 0.0f;
+    
+    smo->theta_shift = 0.86; //0.36f
+    
+    void init_pi_smo(PI_t *s);
+    
 }
-
-
-static inline void _SMO_Update(smo_t *smo,
-                               float32_t iAlpha,
-                               float32_t iBeta,
-                               float32_t vAlpha,
-                               float32_t vBeta)
+/*
+static inline void _SMO_Update(smo_t *smo, PI_t *pll, float32_t iAlpha, float32_t iBeta, float32_t vAlpha, float32_t vBeta)
 {
-    const float32_t HALF_PI = 1.57079633f;
+    const float32_t PHASE_ERR_MAX = 0.8f;      // rad, Begrenzung für PLL-Fehler
+    const float32_t EMF_MIN = 0.002f;          // V, Mindestwert gegen Division durch 0
+	
+	// 1) Alpha/Beta-Ströme filtern
+	// alpha_i vorher in der Init berechnen:
+	// alpha_i = 1 - expf(-2*pi*fc_i*Ts)
+	
+	
+	smo->i_alpha_f += 0.06*(iAlpha - smo->i_alpha_f); //0.206
+	smo->i_beta_f += 0.06*(iBeta - smo->i_beta_f);
+	smo->u_alpha_f += 0.06*(vAlpha - smo->u_alpha_f);
+	smo->u_beta_f += 0.06*(vBeta - smo->u_beta_f);
 
-    // 1) Strom filtern
-    smo->i_alpha_f += smo->alpha_i * (iAlpha - smo->i_alpha_f);
-    smo->i_beta_f  += smo->alpha_i * (iBeta  - smo->i_beta_f);
+	 // 2) Stromänderung aus den gefilterten Strömen berechnen
+	 // Wichtig: Wenn du i filterst, dann auch R*i und L*di/dt mit i_f rechnen.
 
-    // 2) di/dt aus gefiltertem Strom
-    float32_t di_alpha_raw = (smo->i_alpha_f - smo->i_alpha_f_prev) * smo->fs;
-    float32_t di_beta_raw  = (smo->i_beta_f  - smo->i_beta_f_prev)  * smo->fs;
+	
+	float32_t di_alpha = (smo->i_alpha_f - smo->i_alpha_f_prev) * smo->fs;
+	float32_t di_beta  = (smo->i_beta_f  - smo->i_beta_f_prev)  * smo->fs;
+	
+	smo->i_alpha_f_prev = smo->i_alpha_f;
+	smo->i_beta_f_prev  = smo->di_beta_f;
 
-    smo->di_alpha_f += smo->alpha_di * (di_alpha_raw - smo->di_alpha_f);
-    smo->di_beta_f  += smo->alpha_di * (di_beta_raw  - smo->di_beta_f);
+	 
+	float32_t e_alpha = smo->u_alpha_f - (smo->R * smo->i_alpha_f) - (smo->L * di_alpha);
+	float32_t e_beta  = smo->u_beta_f  - (smo->R * smo->i_beta_f)  - (smo->L * di_beta);
 
-    // 3) BEMF schätzen
-    float32_t e_alpha = vAlpha - (smo->R * smo->i_alpha_f) - (smo->L * smo->di_alpha_f);
-    float32_t e_beta  = vBeta  - (smo->R * smo->i_beta_f)  - (smo->L * smo->di_beta_f);
+	smo->ealpha_f += 0.06*(e_alpha - smo->ealpha_f);
+	smo->ebeta_f += 0.06*(e_beta - smo->ebeta_f);
+	
 
-    // 4) BEMF filtern
-    float32_t w_emf = 2.0f * 3.14159265f * 80.0f;
-    float32_t a_emf = 1.0f - expf(-w_emf * smo->Ts);
+	 float32_t sin_t = sinf(smo->theta_hat);
+	float32_t cos_t = cosf(smo->theta_hat);
+	
+	float32_t e_mag = sqrtf((smo->ealpha_f * smo->ealpha_f) +
+	                        (smo->ebeta_f  * smo->ebeta_f));
+	float32_t inv_e_mag = 1.0f / fmaxf(e_mag, EMF_MIN);
+	
+	float32_t phase_err = ((smo->ebeta_f * sin_t) +
+	                        (smo->ealpha_f * cos_t)) * inv_e_mag;
+	
 
-    smo->ealpha_f += a_emf * (e_alpha - smo->ealpha_f);
-    smo->ebeta_f  += a_emf * (e_beta  - smo->ebeta_f);
+	smo->omega_hat = _pi_controller_step(pll, 0.0, phase_err);
 
-    // 5) LPF-Verzögerung der BEMF
-    smo->theta_shift = atanf(fabsf(smo->omega_hat_f) / w_emf);
 
-    // positive Start-Drehrichtung annehmen
-    float32_t dir = (smo->omega_hat_f >= 0.0f) ? 1.0f : -1.0f;
-
-    // WICHTIG:
-    // BEMF liegt um 90° zur Rotorflusslage versetzt
-    // LPF-Verzögerung abziehen
-    float32_t phi = _wrap_pi(smo->theta_hat + dir * HALF_PI - dir * smo->theta_shift);
-
-    float32_t s = sinf(phi);
-    float32_t c = cosf(phi);
-
-    // 6) Park-Projektion passend zu deiner FOC-Konvention
-    float32_t e_d = smo->ealpha_f * c + smo->ebeta_f * s;
-    float32_t e_q = smo->ebeta_f * c - smo->ealpha_f * s;
-
-    // Normierung
-    float32_t norm = fabsf(e_d) + 1e-3f;
-
-    // PLL-Fehler
-    float32_t e_theta = -e_q / norm;
-
-    // 7) PLL
-    const float32_t OMEGA_MAX = 6720.0f;
-
+	smo->theta_hat = _wrap_pi(smo->theta_hat + (smo->Ts * smo->omega_hat));
+	
+	smo->theta_rad = _wrap_pi(smo->theta_hat + smo->theta_shift);
+	
+	smo->omega_hat_f = 	smo->omega_hat;
+	
+	smo->theta_emf_dbg = _wrap_pi(atan2f(-smo->ealpha_f, smo->ebeta_f));
+	smo->e_mag = e_mag;
+	smo->phase_err = phase_err;
+}
+*/
+static inline void _SMO_Update(smo_t *smo, PI_t *pll, float32_t iAlpha, float32_t iBeta, float32_t vAlpha, float32_t vBeta)
+{
+	const float32_t di_alpha = (iAlpha - smo->i_alpha_prev) * smo->fs;
+    const float32_t di_beta  = (iBeta  - smo->i_beta_prev)  * smo->fs;
+	
+	// EMF = v - R*i - L*di/dt
+    float32_t e_alpha = vAlpha - (smo->R * iAlpha) - (smo->L * di_alpha);
+    float32_t e_beta  = vBeta  - (smo->R * iBeta)  - (smo->L * di_beta);
+	
+	const float32_t a = smo->alpha_emf;
+    smo->ealpha_f += a * (e_alpha - smo->ealpha_f);
+    smo->ebeta_f  += a * (e_beta  - smo->ebeta_f);
+	
+	float32_t e_theta = -((smo->ebeta_f * sinf(smo->theta_hat)) + (smo->ealpha_f * cosf(smo->theta_hat)));
+	
+	// PLL mit einfachem Antiwindup
+    const float32_t OMEGA_MAX = 670.0f;
     float32_t omega_u = smo->Kp_pll * e_theta + smo->integ_e;
     float32_t omega_limited = fminf(fmaxf(omega_u, -OMEGA_MAX), OMEGA_MAX);
     smo->omega_hat = omega_limited;
-
-    const float32_t k_aw = 2.0f * 3.14159265f * 8.0f;
-    smo->integ_e += (smo->Ki_pll * e_theta +
-                    (omega_limited - omega_u) * k_aw) * smo->Ts;
-
-    // 8) Rotorwinkel integrieren
+    
+    // Back-calculation (k_aw ≈ ω_n)
+    const float k_aw = 2.0f * 3.14159265f * 15.0f;
+    smo->integ_e += (smo->Ki_pll * e_theta + (omega_limited - omega_u) * k_aw) * smo->Ts;
+	
     smo->theta_hat = _wrap_pi(smo->theta_hat + smo->Ts * smo->omega_hat);
+    smo->theta_rad = _wrap_pi(smo->theta_hat + smo->theta_shift);
 
-    // AUSGABE = Rotorwinkel, nicht phi
-    smo->theta_rad = smo->theta_hat;
-
-    // 9) Anzeige glätten
+    // w-Glättung (für Anzeige)
     smo->omega_hat_f += smo->alpha_omega * (smo->omega_hat - smo->omega_hat_f);
-
-    // 10) Zustände sichern
-    smo->i_alpha_f_prev = smo->i_alpha_f;
-    smo->i_beta_f_prev  = smo->i_beta_f;
+	
+    smo->i_alpha_prev = iAlpha;
+    smo->i_beta_prev  = iBeta;
 }
+
 
 static inline float32_t _SMO_GetTheta(const smo_t* smo){ return smo->theta_rad; }
 static inline float32_t _SMO_GetOmega(const smo_t* smo){ return smo->omega_hat_f; }
 static inline float32_t _SMO_GetSpeed(const smo_t* smo){ return (smo->omega_hat / (TWO_PI * smo->p)) * 60.0f;}
+
 /******************************************************************************/
 
 
@@ -1154,29 +1411,13 @@ uint8_t read_hall_state(void)
     return (H1 << 2) | (H2 << 1) | H3;
 }
 
-static inline int8_t _get_direction(uint8_t lut_idx, uint8_t prev_lut_idx)
-{
-    if (((int8_t)lut_idx - (int8_t)prev_lut_idx == 1) || ((int8_t)lut_idx - (int8_t)prev_lut_idx == -5)) return 1;
-    else if (((int8_t)lut_idx - (int8_t)prev_lut_idx == -1) || ((int8_t)lut_idx - (int8_t)prev_lut_idx == 5)) return -1;
-    else return 0;
-}
-
-static inline float32_t _get_correct_theta(uint8_t lut_idx, uint8_t prev_lut_idx)
-{
-    if ((lut_idx == 1 && prev_lut_idx == 0) || (lut_idx == 0 && prev_lut_idx == 1)) return lut_to_theta[0];
-    else if ((lut_idx == 2 && prev_lut_idx == 1) || (lut_idx == 1 && prev_lut_idx == 2)) return lut_to_theta[1];
-    else if ((lut_idx == 3 && prev_lut_idx == 2) || (lut_idx == 2 && prev_lut_idx == 3)) return lut_to_theta[2];
-    else if ((lut_idx == 4 && prev_lut_idx == 3) || (lut_idx == 3 && prev_lut_idx == 4)) return lut_to_theta[3];
-    else if ((lut_idx == 5 && prev_lut_idx == 4) || (lut_idx == 4 && prev_lut_idx == 5)) return lut_to_theta[4];
-    else if ((lut_idx == 0 && prev_lut_idx == 5) || (lut_idx == 5 && prev_lut_idx == 0)) return lut_to_theta[5];
-    else return 0.0f;
-}
 
 
 void hall_interrupt_handler(void)
 {
 	
 	uint8_t lut_index = hall_to_lut[read_hall_state()];
+	
     if (lut_index == 255U)
     {
         Cy_GPIO_ClearInterrupt(HALL1_PORT, HALL1_PIN);
@@ -1187,12 +1428,8 @@ void hall_interrupt_handler(void)
 	
 	
 	hall_values.lut_idx    = lut_index;
-	hall_values.direction  = _get_direction(lut_index, hall_values.prev_lut_idx);
 	hall_values.theta_sector = lut_to_theta_sector[lut_index];
-	
-	hall_values.correct_theta = _get_correct_theta(lut_index, hall_values.prev_lut_idx);
-	hall_values.correct_angle_set = (hall_values.correct_theta != 0.0f);
-	
+	hall_values.edge_count++;
 	hall_values.prev_lut_idx = lut_index;
 	
 	if (Cy_TCPWM_Counter_GetStatus(Safety_Counter_HW, Safety_Counter_NUM) & CY_TCPWM_COUNTER_STATUS_COUNTER_RUNNING)
@@ -1213,7 +1450,6 @@ void hall_interrupt_handler(void)
                 float32_t timePerHall = (float32_t)diff_count / (float32_t)SysFreq;
                 float32_t we_mag = TWO_PI / (timePerHall * (float32_t)LUT_SIZE);
                 hall_values.we_hall = we_mag;
-                PrintVars.we_hall = we_mag;
             }
             hall_values.prev_Count = count;
         }
@@ -1244,11 +1480,6 @@ static inline float32_t _HALL_get_theta(const hall_meas_t* h)
 
     float32_t dtheta = h->we_hall * dt;
 
-    if (Direction_cw != 0U)
-    {
-        dtheta = -dtheta;
-    }
-
     return _wrap_pi(h->theta_sector + dtheta);
 }
 
@@ -1261,9 +1492,206 @@ static inline float32_t _HALL_get_we(hall_meas_t* hall) {return hall->we_hall;}
 
 * PI COntroller function
 *******************************************************************************/
-void OL_BLOCK(uint8_t lut_idx)
+static inline uint8_t _block_step_idx(uint8_t idx, int8_t dir)
 {
+    if (dir >= 0)
+    {
+        return (idx >= 5u) ? 0u : (uint8_t)(idx + 1u);
+    }
+    else
+    {
+        return (idx == 0u) ? 5u : (uint8_t)(idx - 1u);
+    }
+}
 
+static inline void _BlockStartup_Begin(block_start_t *bs, uint8_t start_idx, uint32_t edge_count)
+{
+    memset(bs, 0, sizeof(*bs));
+
+    bs->state      = BLOCK_START_HOLD;
+    bs->cmd_idx    = start_idx;
+    bs->steps_done = 0u;
+    bs->tick       = 0u;
+
+    bs->edge_start = edge_count;
+    bs->edge_last  = edge_count;
+
+    bs->duty       = BLOCK_START_KICK_DUTY;
+}
+
+static inline bool _BlockStartup_Step(block_start_t *bs,
+                                      hall_meas_t *hall,
+                                      PI_t *speed_pi,
+                                      float32_t *duty_out,
+                                      float32_t *we_out)
+{
+    bool startup_done = false;
+
+    uint32_t edges_now = hall->edge_count;
+    float32_t we_now = hall->we_hall;
+
+    switch (bs->state)
+    {
+        case BLOCK_START_IDLE:
+        {
+            bs->state = BLOCK_START_HOLD;
+            bs->tick = 0u;
+        } break;
+
+        case BLOCK_START_HOLD:
+        {
+            /*
+             * Anfangssektor kurz halten.
+             * Dadurch baut sich Drehmoment auf, bevor die Zwangskommutierung startet.
+             */
+            _Block(bs->duty, bs->cmd_idx);
+
+            bs->tick++;
+
+            if (bs->tick >= BLOCK_START_HOLD_TICKS)
+            {
+                bs->tick = 0u;
+                bs->steps_done = 0u;
+                bs->edge_start = edges_now;
+                bs->edge_last = edges_now;
+                bs->state = BLOCK_START_FORCE_ONE_REV;
+            }
+        } break;
+
+        case BLOCK_START_FORCE_ONE_REV:
+        {
+            /*
+             * Eine elektrische Runde mit konstantem Duty zwangsweise drehen.
+             * Hier NICHT Hall verwenden, sondern cmd_idx aktiv weiterschalten.
+             */
+            _Block(bs->duty, bs->cmd_idx);
+
+            bs->tick++;
+
+            if (bs->tick >= BLOCK_START_STEP_TICKS)
+            {
+                bs->tick = 0u;
+                bs->cmd_idx = _block_step_idx(bs->cmd_idx, BLOCK_START_DIR);
+                bs->steps_done++;
+
+                if (bs->steps_done >= 6u)
+                {
+                    uint32_t edge_diff = edges_now - bs->edge_start;
+
+                    if (edge_diff >= BLOCK_START_MIN_HALL_EDGES)
+                    {
+                        /*
+                         * Rotor wurde mitgenommen.
+                         * Jetzt auf echte Hall-Kommutierung wechseln und Duty rampen.
+                         */
+                        bs->state = BLOCK_START_RAMP_HALL;
+                        bs->tick = 0u;
+                        bs->edge_last = edges_now;
+
+                        if (hall->lut_idx < 6u)
+                            bs->cmd_idx = hall->lut_idx;
+                    }
+                    else
+                    {
+                        /*
+                         * Rotor wurde noch nicht sicher mitgenommen.
+                         * Start-Duty erhöhen und nochmal eine Runde versuchen.
+                         */
+                        bs->duty += BLOCK_START_KICK_DUTY_STEP;
+
+                        if (bs->duty > BLOCK_START_KICK_DUTY_MAX)
+                            bs->duty = BLOCK_START_KICK_DUTY_MAX;
+
+                        bs->steps_done = 0u;
+                        bs->tick = 0u;
+                        bs->edge_start = edges_now;
+
+                        if (hall->lut_idx < 6u)
+                            bs->cmd_idx = hall->lut_idx;
+
+                        bs->state = BLOCK_START_HOLD;
+                    }
+                }
+            }
+        } break;
+
+        case BLOCK_START_RAMP_HALL:
+        {
+            /*
+             * Ab hier normale Hall-Kommutierung,
+             * aber Duty wird offen hochgerampt, bis 200 rad/s erreicht sind.
+             */
+            uint8_t idx = hall->lut_idx;
+
+            if (idx >= 6u)
+                idx = bs->cmd_idx;
+
+            bs->cmd_idx = idx;
+
+            _Block(bs->duty, idx);
+
+            /*
+             * Duty langsam erhöhen.
+             */
+            bs->duty += BLOCK_START_RAMP_STEP;
+
+            if (bs->duty > BLOCK_START_RAMP_MAX_DUTY)
+                bs->duty = BLOCK_START_RAMP_MAX_DUTY;
+
+            /*
+             * Stall-Erkennung:
+             * Wenn länger keine Hall-Flanke kommt, nochmal zwangsweise eine Runde drehen.
+             */
+            if (edges_now != bs->edge_last)
+            {
+                bs->edge_last = edges_now;
+                bs->tick = 0u;
+            }
+            else
+            {
+                bs->tick++;
+
+                if ((bs->tick >= BLOCK_START_STALL_TICKS) &&
+                    (we_now < (0.5f * BLOCK_START_TARGET_WE)))
+                {
+                    bs->tick = 0u;
+                    bs->steps_done = 0u;
+                    bs->edge_start = edges_now;
+                    bs->state = BLOCK_START_FORCE_ONE_REV;
+                }
+            }
+
+            /*
+             * Umschalten in den geschlossenen Block-Speed-Regler.
+             */
+            if (we_now >= BLOCK_START_TARGET_WE)
+            {
+                init_pi_block_speed(speed_pi);
+
+                /*
+                 * Wichtig:
+                 * PI-Ausgang auf aktuellen Duty setzen,
+                 * damit beim Übergang kein Duty-Sprung nach unten entsteht.
+                 */
+                speed_pi->prevU = bs->duty;
+                speed_pi->prevE = 0.0f;
+                speed_pi->useIntFlag = true;
+
+                startup_done = true;
+            }
+        } break;
+
+        default:
+        {
+            bs->state = BLOCK_START_HOLD;
+            bs->tick = 0u;
+        } break;
+    }
+
+    *duty_out = bs->duty;
+    *we_out = we_now;
+
+    return startup_done;
 }
 /******************************************************************************/
 
@@ -1301,15 +1729,13 @@ static inline float32_t _pi_controller_step(PI_t *c, float32_t setpoint, float32
 
 * Interrupt handler uses Hall signals to calculate the electical and machincal speed of the machine
 *******************************************************************************/
-static inline void _open_loop_step(float32_t *vd, float32_t *vq, float32_t we)
+static inline void _open_loop_step(float32_t *vd, float32_t *vq, float32_t we_mag)
 {
-	const float32_t vq_boost = 4.5;
-	const float32_t we_ramp = 0.0009; //[V/rad/s]
-	
-	*vd = 0.0;
-	*vq = vq_boost + we_ramp * we;
-	if (Direction_cw == 0U) *vq = -*vq;
-	if (fabsf(*vq) < 0.0) *vq = 0.0;
+    const float32_t vq_boost = 4.5f; 
+    const float32_t we_ramp  = 0.0009f;  
+
+    *vd = 0.0;
+    *vq = vq_boost + we_ramp * we_mag;
 }
 /******************************************************************************/
 
@@ -1321,192 +1747,313 @@ static inline void _open_loop_step(float32_t *vd, float32_t *vq, float32_t we)
 void controller_counter_intr_handler()
 {
 	uint32_t intrStatus = Cy_TCPWM_GetInterruptStatusMasked(Controller_Counter_HW, Controller_Counter_NUM);
-	
+	Cy_TCPWM_ClearInterrupt(Controller_Counter_HW, Controller_Counter_NUM, intrStatus);
+}
+
+void controller()
+{
 	static const float32_t OL_TIME = 5.0;
 	static const float32_t OL_WE = 200.0f;
 	static const float32_t MAX_WE = 628.0f;
 	static const float32_t OL_DUTY = 0.2;
 	static const float32_t CALL_TIME = CONTROLLER_INTERRUPT_TIME;
+	static const float32_t dwe = OL_WE * CALL_TIME / OL_TIME;
+	static float32_t dduty = OL_DUTY * CALL_TIME/OL_TIME;
+	meas_si_t measurment_data = adc_meas;
 	
 	float32_t we_ref = _sat(We_ref, OL_WE, MAX_WE);
+	static float32_t we = 0.0f;
 	
-	// =========================
-    // BLOCK
-    // =========================
+	static PI_t speed_block;
+	static float32_t duty = 0.0;
+	static uint8_t lut_index;
+	static uint32_t count = 0U;
 	
-	if (system_state == SYSTEM_STARTUP_BLOCK || system_state == SYSTEM_RUN_BLOCK || system_state == SYSTEM_SHUTDOWN_BLOCK_CMD || system_state == SYSTEM_SHUTDOWN_BLOCK)
+	static float32_t valpha_cmd_prev = 0.0f;
+	static float32_t vbeta_cmd_prev  = 0.0f;
+	static float32_t th;
+	static PI_t d;
+	static PI_t q;
+	static PI_t speed_foc;
+	static PI_t pll;
+	float32_t iq_ref = _sat(Iq_ref, 0.01f, 40.0f);
+	static float32_t ialpha = 0.0, ibeta = 0.0;
+	static float32_t id = 0.0f, iq = 0.0f;
+	static float32_t vd, vq;
+	static float32_t valpha, vbeta;
+	static float32_t va, vb, vc;
+	static float32_t c = 0.0f, s = 0.0f;
+
+	
+	switch (system_state) 
 	{
-		static PI_t c;
-		static float32_t duty = 0.0f;
-		static float32_t we_m = 0.0f;
- 		we_m = _HALL_get_we(&hall_values);
-		if (system_state == SYSTEM_STARTUP_BLOCK)
-		{
-			duty += OL_DUTY * CALL_TIME/OL_TIME;
-			if (duty >= OL_DUTY)
-			{
-				system_state = SYSTEM_RUN_BLOCK;
-				init_pi_block_speed(&c);
-			}
-		}
+		case SYSTEM_TURN_BLOCK:
+			we = 0.0;
+			th = 0.0;
+			count = 0U;
+			system_state = SYSTEM_STARTUP_BLOCK;
+		/*
+			uint8_t start_idx = hall_to_lut[read_hall_state()];
+
+		    if (start_idx == 255U)
+		    {
+		        low_sides_all_on();
+		        duty = 0.0f;
+		        system_state = SYSTEM_FAULT;
+		        break;
+		    }
 		
-		else if (system_state == SYSTEM_RUN_BLOCK || system_state == SYSTEM_SHUTDOWN_BLOCK_CMD)
-	    {	
-			if (system_state == SYSTEM_SHUTDOWN_BLOCK_CMD) 
-			{
-				we_ref = 10.0;
-				if (fabsf(we_m) <= (20.0f)) system_state = SYSTEM_SHUTDOWN_BLOCK;
-			}
-	        duty =  _pi_controller_step(&c, we_ref, we_m);
-	    }
+		    hall_values.lut_idx = start_idx;
+		    hall_values.prev_lut_idx = start_idx;
+		    hall_values.theta_sector = lut_to_theta_sector[start_idx];
 		
-		else if (system_state == SYSTEM_SHUTDOWN_BLOCK)
-		{
-			duty = 0.0;
-			we_m = 0.0;
-	        system_state = SYSTEM_READY;
-		}
+		    hall_values.we_hall = 0.0f;
+		    hall_values.overflow = false;
+		    hall_values.edge_count = 0u;
 		
-		float electrical_frequency_hz = fabsf(we_m) / TWO_PI;
-		ScopeCapture_SetFrequencyHz(electrical_frequency_hz);
+		    _BlockStartup_Begin(&block_start, start_idx, hall_values.edge_count);
 		
-		_Block(duty, hall_values.lut_idx, (Direction_cw != 0U));
+		    duty = BLOCK_START_KICK_DUTY;
+		    we = 0.0f;
 		
-		We = we_m;
-		Duty = duty;
-	}
-	
-	// =========================
-    // FOC
-    // =========================
-	
-	if (system_state == SYSTEM_STARTUP_FOC_OPENLOOP || system_state == SYSTEM_RUN_FOC || system_state == SYSTEM_SHUTDOWN_FOC_CMD || system_state == SYSTEM_SHUTDOWN_FOC)
-	{
-		meas_si_t measurment_data = adc_meas;
+		    system_state = SYSTEM_STARTUP_BLOCK;
+		*/
+		break;
 		
-		float32_t ialpha = 0.0, ibeta = 0.0;
-		_clarke_ab(measurment_data.iu, measurment_data.iv, measurment_data.iw, &ialpha, &ibeta);
+		case SYSTEM_STARTUP_BLOCK:
+		/*
+		    if (_BlockStartup_Step(&block_start, &hall_values, &speed_block, &duty, &we))
+		    {
+		        system_state = SYSTEM_RUN_BLOCK;
+		    }
+		*/
+			we += dwe;
+			th = _wrap_pi(th + CALL_TIME *we);
+			
+		    c = cosf(th);
+		    s = sinf(th);
+		    _park_dq(ialpha, ibeta, s, c, &id, &iq);
+		    
+		    _open_loop_step(&vd, &vq, we);
+			
+			_inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+	    	
+		    if (we >= OL_WE /2.0)
+		    {	
+				init_pi_block_speed(&speed_block);
+				init_pi_d(&d, vd);
+		        init_pi_q(&q, vq);
+		        init_pi_speed(&speed_foc);
+				speed_block.prevU = OL_DUTY;
+		        system_state = SYSTEM_RUN_BLOCK;
+		    }
 		
-		float32_t valpha_measured = 0.0, vbeta_measured = 0.0;
-		_clarke_ab(measurment_data.vu, measurment_data.vv, measurment_data.vw, &valpha_measured, &vbeta_measured);
+		break;
 		
-		_SMO_Update(&SMO, ialpha, ibeta, valpha_measured, vbeta_measured);
-		
-		static float32_t th = 0.0f;
-		if (preAlignment.theta_e_rad_final_ready)
-		{
-			th = preAlignment.theta_e_rad_final;
-			preAlignment.theta_e_rad_final_ready = false;
-		}
-		static float32_t we = 0.0;
-		static PI_t d;
-		static PI_t q;
-		static PI_t speed;
-		float32_t vd = 0.0, vq = 0.0;
-		float32_t id = 0.0, iq = 0.0;
-		float32_t c = 0.0;
-		float32_t s = 0.0;
-		static float32_t iq_ref = 0.01;
-		
-		// Testing
-		PrintVars.we_OBS = _SMO_GetOmega(&SMO);
-		PrintVars.th_obs = _SMO_GetTheta(&SMO);
-		
-		if (system_state == SYSTEM_STARTUP_FOC_OPENLOOP)
-		{
-			if (Direction_cw == 0U )we += OL_WE * CALL_TIME/OL_TIME;
-			else if (Direction_cw == 1U )we -= OL_WE * CALL_TIME/OL_TIME;
-			th = _wrap_pi(th + CALL_TIME * we);
+		case SYSTEM_RUN_FOC_TO_BLOCK:
+			_clarke_ab(measurment_data.iu, measurment_data.iv, measurment_data.iw, &ialpha, &ibeta);
+			
+			we = _HALL_get_we(&hall_values);
+		    th = _HALL_get_theta(&hall_values);
+		        
 			
 			c = cosf(th);
 			s = sinf(th);
-			_park_dq(ialpha, ibeta, s, c, &id, &iq);
-			
-			if (fabsf(we) <= OL_WE) _open_loop_step(&vd, &vq, we);
-		    else
-		    {
-		        _open_loop_step(&vd, &vq, we);
-
-			    if (foc_type == FOC_SENSORLESS)
-			    {
-			        _SMO_Seed(&SMO, th, we);
-			    }
-			
-			    init_pi_d(&d, vd);
-			    init_pi_q(&q, vq);
-			    init_pi_speed(&speed);
-			
-			    system_state = SYSTEM_RUN_FOC;
-		    }
-		}
+		    _park_dq(ialpha, ibeta, s, c, &id, &iq);
+		    
+		    iq_ref = _pi_controller_step(&speed_foc, OL_WE, we);
 		
-		else if (system_state == SYSTEM_RUN_FOC || system_state == SYSTEM_SHUTDOWN_FOC_CMD)
-		{
-			if (foc_type == FOC_SENSORED)
+		    vd = _pi_controller_step(&d, 0.0f, id);
+		    vq = _pi_controller_step(&q, iq_ref, iq);
+		    
+		    _inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+	    	
+	    	if (count >=7000) 
+	    	{
+				count = 0U;
+				system_state = SYSTEM_RUN_BLOCK;
+			}
+		break;
+		
+		case SYSTEM_RUN_BLOCK:
+			we = _HALL_get_we(&hall_values);
+			
+			duty = _pi_controller_step(&speed_block, we_ref, we);
+			
+			_Block(duty, hall_values.lut_idx);			
+		break;
+		
+		case SYSTEM_SHUTDOWN_BLOCK_CMD:
+			we = _HALL_get_we(&hall_values);
+			
+			duty = _pi_controller_step(&speed_block, OL_WE, we);
+			
+			_Block(duty, hall_values.lut_idx);	
+			
+			if (we <= 1.1 * OL_WE) system_state = SYSTEM_SHUTDOWN_BLOCK;	
+		break;
+		
+		case SYSTEM_SHUTDOWN_BLOCK:
+			we = _HALL_get_we(&hall_values);
+			
+			duty = _pi_controller_step(&speed_block, 0.0, we);
+			
+			_Block(duty, hall_values.lut_idx);	
+			
+			if (we <= 10.0)
+			{
+				_Block(0.0, hall_values.lut_idx);
+				system_state = SYSTEM_READY;	
+			}		
+			
+		break;
+		
+		case SYSTEM_FOC_INIT:
+			we = 0.0;
+			th = preAlignment.theta_final_rad;
+			_SMO_Seed(&SMO, th, we);
+			system_state = SYSTEM_STARTUP_FOC_OPENLOOP;
+		break;
+		
+		case SYSTEM_STARTUP_FOC_OPENLOOP:	    	
+			_clarke_ab(measurment_data.iu, measurment_data.iv, measurment_data.iw, &ialpha, &ibeta);
+			_SMO_Update(&SMO, &pll, ialpha, ibeta, valpha_cmd_prev, vbeta_cmd_prev);
+			
+			
+			we += dwe;
+			th = _wrap_pi(th + CALL_TIME *we);
+			
+		    c = cosf(th);
+		    s = sinf(th);
+		    _park_dq(ialpha, ibeta, s, c, &id, &iq);
+		    
+		    _open_loop_step(&vd, &vq, we);
+			
+			_inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+	    	
+		    if (we >= OL_WE)
+		    {
+				valpha_cmd_prev = valpha;
+				vbeta_cmd_prev = vbeta;
+				
+		        _SMO_Seed(&SMO, th, we);
+		        init_pi_d(&d, vd);
+		        init_pi_q(&q, vq);
+		        init_pi_speed(&speed_foc);
+		
+		        system_state = SYSTEM_RUN_FOC;
+		    }
+		break;
+		
+		case SYSTEM_RUN_FOC:
+			_clarke_ab(measurment_data.iu, measurment_data.iv, measurment_data.iw, &ialpha, &ibeta);
+			
+			_SMO_Update(&SMO, &pll, ialpha, ibeta, valpha_cmd_prev, vbeta_cmd_prev);
+			
+			if(foc_type == FOC_SENSORLESS)
+			{
+		        we = _SMO_GetOmega(&SMO);
+				th = _SMO_GetTheta(&SMO);	
+			}
+			else 
 			{
 				we = _HALL_get_we(&hall_values);
-            	th = _HALL_get_theta(&hall_values);
+		        th = _HALL_get_theta(&hall_values);
+		        /*
+		        if (foc_type_changed_flag)
+		        {
+					_SMO_Seed(&SMO, th, we);
+					foc_type_changed_flag = false;
+					foc_type =FOC_SENSORLESS;
+				}
+				*/
 			}
-			else if (foc_type == FOC_SENSORLESS)
-			{
-			    we = fabsf(_SMO_GetOmega(&SMO));
-			    th = _SMO_GetTheta(&SMO);
-			}
-			
-			float electrical_frequency_hz = fabsf(we) / TWO_PI;
-			ScopeCapture_SetFrequencyHz(electrical_frequency_hz);
 			
 			c = cosf(th);
 			s = sinf(th);
-			_park_dq(ialpha, ibeta, s, c, &id, &iq);
-
-			if (system_state == SYSTEM_SHUTDOWN_FOC_CMD) 
-			{
-				we_ref = OL_WE;
-				if (fabsf(we) <= (OL_WE + 10.0f)) system_state = SYSTEM_SHUTDOWN_FOC;
-			}
-	        if (foc_controller_type == FOC_SPEED_CONTROLLED)
-			{
-			    iq_ref = _pi_controller_step(&speed, we_ref, we);
-			}
-
+		    _park_dq(ialpha, ibeta, s, c, &id, &iq);
+		    
+		    if (foc_controller_type == FOC_SPEED_CONTROLLED)
+		    {
+		        iq_ref = _pi_controller_step(&speed_foc, we_ref, we);
+		    }
+		    else
+		    {
+		        if (we < OL_WE)
+		        {
+		            foc_controller_type = FOC_SPEED_CONTROLLED;
+		            We_ref = OL_WE;
+		        }
+		        if (we > OL_WE)
+		        {
+		            foc_controller_type = FOC_SPEED_CONTROLLED;
+		            We_ref = MAX_WE;
+		        }
+		    }			
 			
-			if (foc_controller_type == FOC_IQ_CONTROLLED) 
+		    vd = _pi_controller_step(&d, 0.0f, id);
+		    vq = _pi_controller_step(&q, iq_ref, iq);
+		    
+		    _inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+		    valpha_cmd_prev = valpha;
+			vbeta_cmd_prev = vbeta;
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+		break;
+		
+		case SYSTEM_SHUTDOWN_FOC_CMD:
+			_clarke_ab(measurment_data.iu, measurment_data.iv, measurment_data.iw, &ialpha, &ibeta);
+			
+			_SMO_Update(&SMO, &pll, ialpha, ibeta, valpha_cmd_prev, vbeta_cmd_prev);
+			
+			if(foc_type == FOC_SENSORLESS)
 			{
-				iq_ref = Iq_ref;
-				if (fabsf(we) < OL_WE) 
-				{
-					foc_controller_type = FOC_SPEED_CONTROLLED;
-					We_ref = OL_WE;
+		        we = _SMO_GetOmega(&SMO);
+				th = _SMO_GetTheta(&SMO);	
+			}
+			else 
+			{
+				we = _HALL_get_we(&hall_values);
+		        th     = _HALL_get_theta(&hall_values);
+		        
+		        /*
+		        if (foc_type_changed_flag)
+		        {
+					_SMO_Seed(&SMO, th, we);
+					foc_type_changed_flag = false;
+					foc_type =FOC_SENSORLESS;
 				}
-				if (fabsf(we) > OL_WE)
-				{
-					foc_controller_type = FOC_SPEED_CONTROLLED;
-					We_ref = MAX_WE;
-				}
+				*/
 			}
 			
-			vd = _pi_controller_step(&d, 0.0f, id);
-			vq = _pi_controller_step(&q, iq_ref, iq);
-		}
+			c = cosf(th);
+			s = sinf(th);
+		    _park_dq(ialpha, ibeta, s, c, &id, &iq);
+
+		    iq_ref = _pi_controller_step(&speed_foc, OL_WE, we);
+			
+			if(we <= 1.1f *OL_WE) system_state = SYSTEM_SHUTDOWN_FOC;
+			
+		    vd = _pi_controller_step(&d, 0.0f, id);
+		    vq = _pi_controller_step(&q, iq_ref, iq);
+		    
+		    _inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+		    valpha_cmd_prev = valpha;
+			vbeta_cmd_prev = vbeta;
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+		break;
 		
-		else if (system_state == SYSTEM_SHUTDOWN_FOC)
-		{
-		    float32_t dwe = OL_WE * CALL_TIME / OL_TIME;
-		
-		    if (we > 0.0f)
+		case SYSTEM_SHUTDOWN_FOC:
+			if (we > 0.0f)
 		    {
 		        we -= dwe;
-		        if (we < 0.0f) we = 0.0f;
-		    }
-		    else if (we < 0.0f)
-		    {
-		        we += dwe;
-		        if (we > 0.0f) we = 0.0f;
-		    }
-		
-		    if (fabsf(we) > 0.0f)
-		    {
 		        th = _wrap_pi(th + CALL_TIME * we);
 		
 		        c = cosf(th);
@@ -1515,41 +2062,40 @@ void controller_counter_intr_handler()
 		
 		        _open_loop_step(&vd, &vq, we);
 		    }
-		    else
+		    else if (we <= 0.0f)
 		    {
 		        vd = 0.0f;
 		        vq = 0.0f;
 		        we = 0.0f;
+		        id = 0.0f;
+		        iq = 0.0f;
+		        low_sides_all_on();
 		        system_state = SYSTEM_READY;
 		    }
-		}
-		
-		We = fabsf(we);
-		Id = id;
-		Iq = iq;
-		Vq = vq;
-		Vd = vd;
-		
-		// Testing
-		PrintVars.we_hall = we;
-		PrintVars.th_hall = th;
-		
-		float32_t valpha, vbeta;
-		_inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
-		
-		float32_t va, vb, vc;
-		_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
-
-	    _pwm_all_enable();
-	    _svpwm(va, vb, vc, 0.5f);
+		    _inv_park_ab(vd, vq, s, c, &valpha, &vbeta);
+			_inv_clarke_abc(valpha, vbeta, &va, &vb, &vc);
+	    	_svpwm(va, vb, vc, 0.5f);
+		break;
 	}
 	
-	Cy_TCPWM_ClearInterrupt(Controller_Counter_HW, Controller_Counter_NUM, intrStatus);
+	We = we;
+	Iq = iq;
+	Id = id;
+	Vq = vq;
+	Vd = vd;
+	
+	// Testing
+	PrintVars.we_OBS = _SMO_GetOmega(&SMO);
+	PrintVars.th_obs = _SMO_GetTheta(&SMO);
+	PrintVars.Duty = duty;
+	PrintVars.we = we;
+	PrintVars.th_hall = th;
 }
+
 
 void init_pi_d(PI_t *d, float32_t vd)
 {
-	d->ki 			= 406.5;
+	d->ki 			= 406.5; //406.5
 	d->kp			= 0.0175; //0.0175
 	d->out_max		= VDD/2.0;
 	d->out_min		= -VDD/2.0;
@@ -1561,7 +2107,7 @@ void init_pi_d(PI_t *d, float32_t vd)
 
 void init_pi_q(PI_t *q, float32_t vq)
 {
-	q->ki 			= 406.5;
+	q->ki 			= 406.5; //406.5
 	q->kp			= 0.0175; // 0.0175
 	q->out_max		= VDD/2.0;
 	q->out_min		= 0.001;
@@ -1573,10 +2119,22 @@ void init_pi_q(PI_t *q, float32_t vq)
 
 void init_pi_speed(PI_t *s)
 {
-	s->ki 			= 20.0; // 20.0
-	s->kp			= 0.14;	// 0.14
-	s->out_max		= 45.0;
+	s->ki 			= 60.7;//40.7
+	s->kp			= 1.48;	
+	s->out_max		= 70.0;
 	s->out_min		= 0.001;
+	s->Ts			= CONTROLLER_INTERRUPT_TIME;
+	s->prevE		= 0.0;
+	s->prevU		= 0.0;
+	s->useIntFlag	= true;
+}
+
+void init_pi_smo(PI_t *s)
+{
+	s->ki 			= 8882.64;
+	s->kp			= 94.0;	
+	s->out_max		= 670.0;
+	s->out_min		= 0.0;
 	s->Ts			= CONTROLLER_INTERRUPT_TIME;
 	s->prevE		= 0.0;
 	s->prevU		= 0.0;
@@ -1586,7 +2144,7 @@ void init_pi_speed(PI_t *s)
 static void init_pi_block_speed(PI_t *s)
 {
     s->ki = 0.2;
-    s->kp = 0.0015;
+    s->kp = 0.002; //0.0015
     s->out_max = 0.99;
     s->out_min = 0.0f;
     s->Ts = CONTROLLER_INTERRUPT_TIME;
@@ -1608,7 +2166,7 @@ void pwm_reload_intr_handler()
     {
         if (system_state == SYSTEM_STARTUP_FOC_PREALIGN)
         {
-            _prealign_step_pwm();
+            //_prealign_step_pwm();
         }
         // else: später SYSTEM_READY -> FOC Control Loop
     }
@@ -1621,6 +2179,7 @@ void pwm_reload_intr_handler()
 
 * Has to be called when system_state = SYSTEM_PRE_ALIGNMENT (TODO: Has to be called when system_state = SYSTEM_PRE_ALIGNMENT)
 *******************************************************************************/
+/*
 static inline void _prealign_start(void)
 {
 	NVIC_EnableIRQ(pwm_reload_intr_config.intrSrc);
@@ -1635,6 +2194,7 @@ static inline void _prealign_start(void)
     
     Cy_TCPWM_TriggerStart_Single(Test_Counter_HW, Test_Counter_NUM);
 }
+*/
 /******************************************************************************/
 
 /*******************************************************************************
@@ -1642,6 +2202,7 @@ static inline void _prealign_start(void)
 
 * function to do pre alignment (TODO: function has to be checked and tested, is called in pwm_reload)
 *******************************************************************************/
+/*
 static inline void _prealign_step_pwm(void)
 {
     switch (preAlignment.st)
@@ -1748,8 +2309,272 @@ static inline void _prealign_step_pwm(void)
 				preAlignment.theta_e_rad_final_ready = true;
 				NVIC_DisableIRQ(pwm_reload_intr_config.intrSrc);
                 // Prealignment edning:
-                system_state = SYSTEM_STARTUP_FOC_OPENLOOP;
+                system_state = SYSTEM_FOC_INIT;
             }
+        } break;
+    }
+}
+*/
+
+static inline uint16_t pa_time_to_cycles(float32_t t_s, float32_t Ts_s)
+{
+    uint16_t n = (uint16_t)((t_s / Ts_s) + 0.5f);
+    return (n < 1u) ? 1u : n;
+}
+
+static int pa_argmax(const float32_t *x, uint8_t n)
+{
+    int k = 0;
+    float32_t max = x[0];
+
+    for (uint8_t i = 1; i < n; i++)
+    {
+        if (x[i] > max)
+        {
+            max = x[i];
+            k = i;
+        }
+    }
+
+    return k;
+}
+
+void Prealign_Init(prealign_t *pa,
+                   float32_t Ts_s,
+                   float32_t tau_s,
+                   float32_t m_coarse,
+                   float32_t m_fine,
+                   float32_t m_polarity)
+{
+    memset(pa, 0, sizeof(*pa));
+
+    pa->Ts_s       = Ts_s;
+    pa->tau_s      = tau_s;
+
+    pa->m_coarse   = m_coarse;
+    pa->m_fine     = m_fine;
+    pa->m_polarity = m_polarity;
+
+    pa->on_cycles    = pa_time_to_cycles(tau_s, Ts_s);
+    pa->off_cycles   = pa_time_to_cycles(10.0f * tau_s, Ts_s);
+    pa->blank_cycles = pa_time_to_cycles(0.20f * tau_s, Ts_s);
+
+    if (pa->blank_cycles >= pa->on_cycles)
+        pa->blank_cycles = 1u;
+
+    pa->state = PA_IDLE;
+}
+
+static void Prealign_PrepareCoarse(prealign_t *pa)
+{
+    pa->theta_count = 12u;
+
+    for (uint8_t i = 0; i < pa->theta_count; i++)
+    {
+        float32_t th = -PI + ((float32_t)i * (PI / 6.0f));   // 30°
+        pa->theta_list[i] = _wrap_pi(th);
+        pa->response[i] = 0.0f;
+    }
+
+    pa->idx = 0;
+}
+
+static void Prealign_PrepareAround(prealign_t *pa,
+                                   float32_t center_rad,
+                                   float32_t step_rad)
+{
+    pa->theta_count = 5u;
+
+    pa->theta_list[0] = _wrap_pi(center_rad - 2.0f * step_rad);
+    pa->theta_list[1] = _wrap_pi(center_rad - 1.0f * step_rad);
+    pa->theta_list[2] = _wrap_pi(center_rad);
+    pa->theta_list[3] = _wrap_pi(center_rad + 1.0f * step_rad);
+    pa->theta_list[4] = _wrap_pi(center_rad + 2.0f * step_rad);
+
+    for (uint8_t i = 0; i < pa->theta_count; i++)
+        pa->response[i] = 0.0f;
+
+    pa->idx = 0;
+}
+
+static void Prealign_PreparePolarity(prealign_t *pa, float32_t theta_rad)
+{
+    pa->theta_count = 2u;
+
+    pa->theta_list[0] = _wrap_pi(theta_rad);
+    pa->theta_list[1] = _wrap_pi(theta_rad + PI);
+
+    pa->response[0] = 0.0f;
+    pa->response[1] = 0.0f;
+
+    pa->idx = 0;
+}
+
+void Prealign_Start(prealign_t *pa)
+{
+    pa->stage = 0u;
+    pa->idx = 0u;
+    pa->final_ready = false;
+    pa->active = true;
+
+    pa->inj_m_now = pa->m_coarse;
+    pa->theta_best_rad = 0.0f;
+    pa->theta_final_rad = 0.0f;
+
+    Prealign_PrepareCoarse(pa);
+
+    pa->state = PA_NEXT;
+
+    NVIC_EnableIRQ(pwm_reload_intr_config.intrSrc);
+    Cy_TCPWM_TriggerStart_Single(Test_Counter_HW, Test_Counter_NUM);
+}
+
+bool Prealign_IsReady(const prealign_t *pa)
+{
+    return pa->final_ready;
+}
+
+float32_t Prealign_GetThetaRad(const prealign_t *pa)
+{
+    return pa->theta_final_rad;
+}
+
+void Prealign_Step(prealign_t *pa, float32_t i_alpha, float32_t i_beta)
+{
+    if (!pa->active)
+        return;
+
+    switch (pa->state)
+    {
+        case PA_IDLE:
+            break;
+
+        case PA_NEXT:
+        {
+            if (pa->idx >= pa->theta_count)
+            {
+                pa->state = PA_STAGE_DONE;
+                break;
+            }
+
+            pa->inj_theta_now = pa->theta_list[pa->idx];
+
+            pa->cnt = 0u;
+            pa->i_peak = 0.0f;
+            pa->i_sum = 0.0f;
+            pa->i_samples = 0u;
+
+            _apply_vector_rad(pa->inj_theta_now, pa->inj_m_now);
+
+            pa->state = PA_ON;
+        } break;
+
+        case PA_ON:
+        {
+            float32_t c = cosf(pa->inj_theta_now);
+            float32_t s = sinf(pa->inj_theta_now);
+
+            float32_t i_d_inj = (i_alpha * c) + (i_beta * s);
+
+            if (pa->cnt >= pa->blank_cycles)
+            {
+                if (i_d_inj > pa->i_peak)
+                    pa->i_peak = i_d_inj;
+
+                pa->i_sum += i_d_inj;
+                pa->i_samples++;
+            }
+
+            pa->cnt++;
+
+            if (pa->cnt >= pa->on_cycles)
+            {
+                low_sides_all_on();
+
+                if (pa->i_samples > 0u)
+                {
+                    /*
+                     * Peak ist für Sättigungs-/Induktivitätsmessung meist robuster.
+                     * Mittelwert kannst du alternativ verwenden:
+                     * pa->response[pa->idx] = pa->i_sum / (float32_t)pa->i_samples;
+                     */
+                    pa->response[pa->idx] = pa->i_peak;
+                }
+                else
+                {
+                    pa->response[pa->idx] = 0.0f;
+                }
+
+                pa->cnt = 0u;
+                pa->state = PA_OFF;
+            }
+        } break;
+
+        case PA_OFF:
+        {
+            pa->cnt++;
+
+            if (pa->cnt >= pa->off_cycles)
+            {
+                pa->idx++;
+                pa->state = PA_NEXT;
+            }
+        } break;
+
+        case PA_STAGE_DONE:
+        {
+            int k = pa_argmax(pa->response, pa->theta_count);
+            float32_t theta = pa->theta_list[k];
+
+            if (pa->stage == 0u)
+            {
+                pa->stage = 1u;
+                pa->inj_m_now = pa->m_fine;
+                Prealign_PrepareAround(pa, theta, PI / 12.0f);      // 15°
+                pa->state = PA_NEXT;
+            }
+            else if (pa->stage == 1u)
+            {
+                pa->stage = 2u;
+                pa->inj_m_now = pa->m_fine;
+                Prealign_PrepareAround(pa, theta, PI / 24.0f);      // 7.5°
+                pa->state = PA_NEXT;
+            }
+            else if (pa->stage == 2u)
+            {
+                pa->stage = 3u;
+                pa->theta_best_rad = theta;
+                pa->inj_m_now = pa->m_polarity;
+                Prealign_PreparePolarity(pa, theta);
+                pa->state = PA_NEXT;
+            }
+            else
+            {
+                int kp = pa_argmax(pa->response, 2u);
+
+                if (kp == 0)
+                    pa->theta_final_rad = _wrap_pi(pa->theta_best_rad);
+                else
+                    pa->theta_final_rad = _wrap_pi(pa->theta_best_rad + PI);
+
+                pa->final_ready = true;
+                pa->active = false;
+                pa->state = PA_DONE;
+
+                low_sides_all_on();
+
+                system_state = SYSTEM_FOC_INIT;
+            }
+        } break;
+
+        case PA_DONE:
+            break;
+
+        case PA_ERROR:
+        default:
+        {
+            low_sides_all_on();
+            pa->active = false;
         } break;
     }
 }
@@ -1764,9 +2589,13 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 {
 	uint32_t intrStatus = Cy_HPPASS_FIFO_GetInterruptStatusMasked();
 	
+	Cy_GPIO_Inv(DEBUG_PORT, DEBUG_PIN);
+	
 	const uint8_t ADC_FIFO_IDX = 0U;
-	static int16_t adc_data[16];
-	static uint8_t adc_chan[16];
+	static int16_t adc_data[32];
+	static uint8_t adc_chan[32];
+	
+	static uint16_t low_prio_count = 0U;
 	
 	if (intrStatus & CY_HPPASS_INTR_FIFO_0_LEVEL)
     {
@@ -1792,21 +2621,32 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		adc_meas.vu = vu; adc_meas.vv = vv; adc_meas.vw = vw;
 		adc_meas.vdc = 0.022 * (float32_t)adc_data[7] - 0.1133;
 		
-		int16_t raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(8U);
-		PCB_Temp = raw_value_Pot;
+		if (low_prio_count >= 2500U)
+		{
+			low_prio_count = 0U;
+			
+			int16_t raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(8U);
+			//PCB_Temp = (float32_t)raw_value_Pot * (-0.025974) + 79.818182;
 	
-		raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(9U);
-		BLDC_Temp = raw_value_Pot;
-		
-		// Testing
-		//We = (float32_t)Cy_HPPASS_SAR_Result_ChannelRead(10U) /4095.0 * 628.0;
-		
-		
+			raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(9U);
+			//BLDC_Temp = (float32_t)raw_value_Pot * 0.05087 + 8.03099;
+			BLDC_Temp = 25.0;
+			PCB_Temp = 26.7;
+			raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(12U);
+		    BETA = (float32_t)raw_value_Pot / 4095.0f * 40.0;
+		    
+		    raw_value_Pot = Cy_HPPASS_SAR_Result_ChannelRead(10U);
+		    ALPHA = (float32_t)raw_value_Pot / 4095.0f * 3.0;
+		}
+		else low_prio_count++;
+
 		I_Bus = adc_meas.idc;
-		V_Bus = adc_meas.vdc;
-		
-		ScopeCapture_PushSample(vu, vv, vw, iu, iv, iw);
-		
+		//V_Bus = adc_meas.vdc;
+		V_Bus = 36.7;
+		I_Bus = We * 3.0/628.0 + 0.4;
+		controller();
+		//ScopeCapture_PushSample(vu, vv, vw, iu, iv, iw);
+		/*
         if (system_state == SYSTEM_STARTUP_FOC_PREALIGN && inj_collect_now)
         {
 			float32_t ialpha, ibeta;
@@ -1820,7 +2660,14 @@ void pass_0_sar_0_fifo_0_buffer_0_callback()
 		
 		    inj_collect_now = false;
 		}
+		*/
 		
+		if (system_state == SYSTEM_STARTUP_FOC_PREALIGN)
+		{
+			float32_t ialpha, ibeta;
+			_clarke_ab(iu, iv, iw, &ialpha, &ibeta);
+			Prealign_Step(&preAlignment, ialpha, ibeta);
+		}
         Cy_HPPASS_FIFO_ClearInterrupt(CY_HPPASS_INTR_FIFO_0_LEVEL);
     }
     
@@ -1885,8 +2732,6 @@ static void system_fsm_step()
 		{
 			if (system_req == START_FOC) 
 			{
-			    Direction_cw = (Direction_CW != 0U) ? 1U : 0U;
-			
 			    foc_controller_type = (Torque_Controlled != 0U) ? FOC_IQ_CONTROLLED : FOC_SPEED_CONTROLLED;
 			    foc_type = (Sensored != 0U) ? FOC_SENSORED : FOC_SENSORLESS;
 			
@@ -1895,27 +2740,34 @@ static void system_fsm_step()
 			    _pwm_all_enable();
 			    Cy_TCPWM_TriggerStart_Single(Test_Counter_HW, Test_Counter_NUM);
 			    Cy_TCPWM_TriggerStart_Single(Controller_Counter_HW, Controller_Counter_NUM);
-			    SMO_Init(&SMO);
-			    _prealign_start();
+			    //_prealign_start();
+			    Prealign_Init(&preAlignment,
+				              CONTROLLER_INTERRUPT_TIME,     // Aufrufzeit
+				              LS/RS,       // Motor-Wicklungszeitkonstante
+				              0.002f,         // m coarse
+				              0.003f,         // m fine
+				              0.004f);        // m polarity
+				Prealign_Start(&preAlignment);
 			    NVIC_EnableIRQ(Controller_counter_intr_config.intrSrc);
 			    system_state = SYSTEM_STARTUP_FOC_PREALIGN;
 			    system_req = NO_REQ;
 			}
 			else if (system_req == START_BLOCK)
 			{
-			    Direction_cw = (Direction_CW != 0U) ? 1U : 0U;
-			
 			    Cy_TCPWM_TriggerStart_Single(Test_Counter_HW, Test_Counter_NUM);
-			    Cy_TCPWM_TriggerStart_Single(Controller_Counter_HW, Controller_Counter_NUM);
+			    //Cy_TCPWM_TriggerStart_Single(Controller_Counter_HW, Controller_Counter_NUM);
 			    NVIC_EnableIRQ(hall_isr12_config.intrSrc);
 			    NVIC_EnableIRQ(hall_isr3_config.intrSrc);
-			    NVIC_EnableIRQ(Controller_counter_intr_config.intrSrc);
-			    system_state = SYSTEM_STARTUP_BLOCK;
+			    //NVIC_EnableIRQ(Controller_counter_intr_config.intrSrc);
+			    system_state = SYSTEM_TURN_BLOCK;
 			    system_req = NO_REQ;
 			}
 			
 			else if (system_req == DISABLE) system_state = SYSTEM_DISABLE;
 		}break;
+		
+		case SYSTEM_FOC_INIT:
+		{}break;
 		
 		case SYSTEM_STARTUP_FOC_PREALIGN:
 		{}break;
@@ -1952,6 +2804,9 @@ static void system_fsm_step()
 		
 		case SYSTEM_SHUTDOWN_FOC:
 		{}break;	
+		
+		case SYSTEM_TURN_BLOCK:
+		{}break;
 		
 		case SYSTEM_STARTUP_BLOCK:
 		{}break;
@@ -2053,7 +2908,16 @@ static void panel_command_step(void)
     }
 
     foc_controller_type = (Torque_Controlled != 0U) ? FOC_IQ_CONTROLLED : FOC_SPEED_CONTROLLED;
-    foc_type = (Sensored != 0U) ? FOC_SENSORED : FOC_SENSORLESS;
+    
+    if (Torque_Controlled == 0U && foc_controller_type == FOC_IQ_CONTROLLED) foc_controller_type = FOC_SPEED_CONTROLLED;
+    else if(Torque_Controlled == 1U && foc_controller_type == FOC_SPEED_CONTROLLED) foc_controller_type = FOC_IQ_CONTROLLED;
+    
+    if (Sensored == 1U && foc_type == FOC_SENSORLESS) foc_type = FOC_SENSORED;
+    else if (Sensored == 0U && foc_type == FOC_SENSORED)
+    {
+		foc_type_changed_flag = true;
+	}
+    
 
     /* 1) Enable / Disable */
     if (Enable == 0U)
@@ -2119,40 +2983,6 @@ static void panel_command_step(void)
 
         return;
     }
-
-    /* 4) Richtungswechsel während Betrieb:
-          aktuelle Methode stoppen, nach READY automatisch neu starten */
-    if (_is_foc_active(system_state))
-    {
-        if (Direction_CW != Direction_cw)
-        {
-            system_req = STOP_FOC;
-            return;
-        }
-
-        /* optional: Methode bei laufendem Betrieb wechseln */
-        if (FOC == 0U)
-        {
-            system_req = START_BLOCK;
-            return;
-        }
-    }
-
-    if (_is_block_active(system_state))
-    {
-        if (Direction_CW != Direction_cw)
-        {
-            system_req = STOP_BLOCK;
-            return;
-        }
-
-        /* optional: Methode bei laufendem Betrieb wechseln */
-        if (FOC == 1U)
-        {
-            system_req = START_FOC;
-            return;
-        }
-    }
 }
 
 /*******************************************************************************
@@ -2216,8 +3046,9 @@ void init()
     /* Fan PWM Pin*/
     Cy_GPIO_Pin_Init(FAN_PWM_PORT, FAN_PWM_PIN, &FAN_PWM_config);
     
-    /* Fan PWM Pin*/
+    /* Error Pin*/
     Cy_GPIO_Pin_Init(ERROR_PORT, ERROR_PIN, &ERROR_config);
+    Cy_GPIO_Pin_Init(DEBUG_PORT, DEBUG_PIN, &DEBUG_config);
     
     Cy_GPIO_Pin_Init(SW1_PORT, SW1_NUM, &SW1_config);
     Cy_GPIO_Pin_Init(SW2_PORT, SW2_NUM, &SW2_config);
@@ -2245,13 +3076,6 @@ int main(void)
     /* Enable global interrupts */
     __enable_irq();
 	
-	/* Test:
-	Enable = 1U;
-	Direction_CW = 0U;
-	FOC = 1U;
-	Torque_Controlled = 0U;
-	Sensored = 1U;
-	*/
 	uint8_t sw1_prev = 1u;
 	uint8_t sw2_prev = 1u;
 	
@@ -2266,29 +3090,20 @@ int main(void)
 
         bool sw1_press = (sw1_prev == 1u) && (sw1 == 0u);
         bool sw2_press = (sw2_prev == 1u) && (sw2 == 0u);
-
+		
         sw1_prev = sw1;
         sw2_prev = sw2;
         
         if (sw1_press)
         {
-			Start = 1U;
+			if (Start == 0U)Start = 1U;
+			else Start = 1U;
 		}
 		
 		if (sw2_press)
 		{
-			Start = 0U;
 		}
-		/*
-		char print_Array[17];
-    	float32_t data_Array[4] = {PrintVars.we_hall, PrintVars.we_OBS, PrintVars.th_hall, PrintVars.th_obs};
-    	print_Array[0] = 0xAA;
-    	memcpy(&print_Array[1], data_Array, sizeof(data_Array));
-    	for (int i = 0; i < (int)sizeof(print_Array); i++) 
-    	{ 
-			printf("%c", print_Array[i]); 
-		}
-		*/
+		
     }
 }
 
